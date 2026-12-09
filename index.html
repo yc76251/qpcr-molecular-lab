@@ -674,6 +674,217 @@
       color: #1f5f8f;
     }
 
+    /* Fullscreen Microscope Mode & Interactive Hint Popover */
+    body.fs-lock {
+      overflow: hidden;
+    }
+
+    .stage-shell.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      border-radius: 0;
+      border: none;
+      padding: 14px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: radial-gradient(circle at 50% 44%, #14324d 0%, #081523 82%);
+    }
+
+    .stage-shell.is-fullscreen .stage-canvas-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-shell.is-fullscreen .stage-canvas-wrap svg {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .stage-shell.is-fullscreen canvas.mol3d {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .stage-shell.is-fullscreen .stage-subchart {
+      flex: 0 0 34%;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-shell.is-fullscreen .stage-subchart svg {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .hint-tag-btn {
+      cursor: pointer;
+      transition: filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .hint-tag-btn:hover {
+      filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 224, 102, 0.55));
+    }
+
+    /* Interactive Hint Popover inside Microscope Stage */
+    .hint-popover {
+      margin-top: 10px;
+      background: rgba(10, 27, 43, 0.94);
+      border: 1.5px solid rgba(255, 217, 102, 0.65);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: #edf7ff;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hint-pop-duck {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #ffe3ee 75%);
+      border: 1.5px solid #f5bfd4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hint-pop-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .hint-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .hint-pop-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffe382;
+    }
+
+    .hint-pop-close {
+      min-height: 28px;
+      padding: 2px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e4f2fb;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .hint-pop-close:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .hint-pop-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #d9eefb;
+    }
+
+    .hint-pop-tip {
+      margin-top: 6px;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8bf0cc;
+      background: rgba(79, 216, 166, 0.14);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    /* Fullscreen compact bottom bar */
+    .fs-bottom-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(9, 23, 37, 0.85);
+      border: 1px solid rgba(173, 217, 245, 0.2);
+      color: #dff1fc;
+    }
+
+    .fs-bottom-bar button {
+      min-height: 36px;
+      padding: 5px 12px;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #eef7fd;
+      border-color: rgba(173, 217, 245, 0.28);
+    }
+
+    .fs-bottom-bar button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(173, 217, 245, 0.55);
+    }
+
+    .fs-bottom-bar button[aria-pressed="true"],
+    .fs-bottom-bar button.primary {
+      background: #e8528a;
+      border-color: #e8528a;
+      color: #ffffff;
+    }
+
+    .fs-bottom-bar .slider-card {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(173, 217, 245, 0.2);
+      color: #e8f5fd;
+      padding: 6px 12px;
+      flex: 1 1 200px;
+    }
+
+    .fs-bottom-bar .step-badge {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cde8f9;
+    }
+
+    .fs-duck-strip {
+      flex: 0 0 auto;
+      background: rgba(255, 246, 249, 0.95);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
     @media (max-width: 820px) {
       main { padding: 12px 10px 28px; }
       .hero { padding: 18px; }
@@ -683,6 +894,7 @@
       .btn-row button { flex: 1 1 auto; }
       .step-badge { margin-left: 0; }
       .duck-avatar { width: 62px; height: 62px; flex-basis: 62px; }
+      .stage-shell.is-fullscreen { padding: 10px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -702,7 +914,7 @@
         <p class="hero-sub">跟著實驗室小鴨走進顯微鏡，從一顆氧原子看懂 Mg²⁺ 如何催化 DNA 新鍵誕生。</p>
       </div>
       <div class="hero-meta">
-        <span class="version-tag">v2.0 · 2.5D／3D 微光顯微鏡版</span>
+        <span class="version-tag">v2.0.1 · 全螢幕顯微鏡＋互動白話提示</span>
       </div>
     </header>
 
@@ -723,7 +935,7 @@
           <a href="https://www.neb.com/tools-and-resources/usage-guidelines/guidelines-for-pcr-optimization-with-taq-dna-polymerase" target="_blank" rel="noopener">NEB Taq PCR optimization</a>。
         </p>
       </details>
-      <div>qPCR 分子探索實驗室 · v2.0 · 單檔免登入、不蒐集個人資料。</div>
+      <div>qPCR 分子探索實驗室 · v2.0.1 · 單檔免登入、不蒐集個人資料。</div>
     </footer>
   </main>
 
@@ -746,6 +958,9 @@
       page: 0,
       deep: false,
       hints: true,       // 直覺白話提示層
+      activeHint: null,  // 目前展開中的互動白話提示 ID（null = 全部收合）
+      fullscreen: false, // 顯微鏡全螢幕放大模式
+      fsDuckOpen: false, // 全螢幕內小波博士迷你字幕是否展開
       view3d: false,     // 2.5D / 3D 切換（適用於單元 0~3）
       step: 0,
       role: 0,           // 0..5
@@ -1001,14 +1216,184 @@
       `;
     }
 
+    const HINT_DETAILS = {
+      "鬆開 H 的幫手": {
+        mood: "spark",
+        title: "Mg²⁺ A 怎麼幫忙鬆開 H？",
+        body: "Mg²⁺ A 帶兩個正電，靠過來跟 3′-OH 的氧配位後，會把氧周圍的電子拉得更緊，讓 O–H 鍵變弱、H⁺ 比較容易移交給旁邊的接受基團。",
+        tip: "Mg²⁺ A 是路易斯酸，它幫忙鬆開、不直接抓 H⁺"
+      },
+      "扶穩三磷酸尾巴": {
+        mood: "happy",
+        title: "為什麼三磷酸需要 Mg²⁺ B 扶著？",
+        body: "dNTP 的 α、β、γ 三個磷酸都帶負電，彼此排斥又容易晃動。Mg²⁺ B 像三爪夾一樣配位住它們，把 Pα 固定在剛剛好的攻擊角度。",
+        tip: "對準角度＋中和負電，進攻才不會打歪"
+      },
+      "從這裡往下接！": {
+        mood: "happy",
+        title: "DNA 為什麼只能往 3′ 端延長？",
+        body: "去氧核糖的 3′ 號碳上掛著有反應能力的 3′-OH。新來的 dNTP 一定得接在這個氧原子上，所以 DNA 合成永遠是 5′ → 3′ 方向！",
+        tip: "3′-OH 就是下一個核苷酸的唯一接點"
+      },
+      "準備交出 H": {
+        mood: "curious",
+        title: "3′-OH 出手前要先做什麼？",
+        body: "氧原子身上其實藏著孤對電子，但只要 H 還黏在旁邊，氧就不太敢進攻。等 Mg²⁺ A 配位協助質子轉移後，氧的攻擊力才會大開。",
+        tip: "先鬆開 H，氧才好對 Pα 發動親核攻擊"
+      },
+      "A：幫忙活化氧": {
+        mood: "spark",
+        title: "左邊這位：Mg²⁺ A（催化端）",
+        body: "Mg²⁺ A 同時連著 3′-OH 氧原子與 Pα 的非橋接氧，一邊降低 3′-OH 的 pKa、一邊拉近兩邊距離準備成鍵。",
+        tip: "雙金屬分工：A 主攻活化 3′-OH"
+      },
+      "B：抓穩 α β γ": {
+        mood: "happy",
+        title: "右邊這位：Mg²⁺ B（受質結合端）",
+        body: "Mg²⁺ B 抓住三磷酸鏈上的氧原子，把 dNTP 帶進活性口袋並穩住負電荷，反應後還會順手護送 PPi 離場。",
+        tip: "雙金屬分工：B 主攻定位 dNTP 與送走 PPi"
+      },
+      "電子對進攻 Pα！": {
+        mood: "spark",
+        title: "這道粉紅彎箭頭是什麼意思？",
+        body: "彎箭頭代表「氧的孤對電子流向 Pα 建立新鍵」，同時 Pα 與 Oβ 之間的舊鍵同步斷裂。注意喔，是電子重新分布，不是整顆氧原子飛過去！",
+        tip: "成鍵與斷鍵同步耦合，形成高能量過渡態"
+      },
+      "穩住過渡態負電": {
+        mood: "spark",
+        title: "過渡態為什麼需要雙鎂托住？",
+        body: "當新鍵剛要接上、舊鍵還沒全斷的一瞬間，Pα 周圍會累積大量負電。兩顆帶正電的 Mg²⁺ 剛好托住這些負電，讓反應能障大幅下降。",
+        tip: "穩住過渡態＝降低活化能門檻"
+      },
+      "鎂留在酵素不入鏈": {
+        mood: "cheer",
+        title: "反應完，Mg²⁺ 去哪裡了？",
+        body: "兩顆鎂離子都不會被縫進 DNA 骨架裡！它們是稱職的催化幫手，留在活性中心或隨配體循環，準備幫忙接下一顆 dNTP。",
+        tip: "催化劑參與過程，但不會變成產物骨架"
+      },
+      "H 還緊緊黏在氧上": {
+        mood: "curious",
+        title: "還沒有 Mg²⁺ A 配位時",
+        body: "此時 3′-OH 的 O–H 鍵很安穩，氧原子的親核反應性還偏低，還不是最適合出手的狀態。",
+        tip: "按「下一步」看 Mg²⁺ A 靠過來會發生什麼"
+      },
+      "拉住氧，讓 O–H 變鬆": {
+        mood: "spark",
+        title: "Mg²⁺ A 配位的瞬間",
+        body: "正電的 Mg²⁺ A 吸引氧的電子密度，讓氧比較願意放開帶正電的 H⁺，等於幫 3′-OH 降低了去質子化的門檻（降低 pKa）。",
+        tip: "配位拉弱 O–H 鍵，準備把質子交出去"
+      },
+      "快要鬆開了！": {
+        mood: "spark",
+        title: "O–H 鍵進入準備移交狀態",
+        body: "看到虛線了嗎？在 Mg²⁺ A 與活性口袋微環境的協助下，這顆 H 即將經由質子轉移離開氧原子。",
+        tip: "質子轉移路徑會依不同聚合酶而略有差異"
+      },
+      "質子移交給旁邊接受者": {
+        mood: "cheer",
+        title: "H⁺ 跑去哪裡了？",
+        body: "質子會交給附近合適的質子接受者（例如水分子網或酵素胺基酸側鏈），絕對不會被同樣帶正電的 Mg²⁺ 抓走喔！",
+        tip: "同性相斥：Mg²⁺ 絕對不直接捕捉 H⁺"
+      },
+      "穩定過渡態＝門檻變低！": {
+        mood: "spark",
+        title: "催化劑到底幫了什麼忙？",
+        body: "聚合酶與雙 Mg²⁺ 並沒有改變受質或產物的總能量，而是靠著穩住山頂最難熬的「過渡態」，把翻山越嶺的門檻（ΔG‡）壓低一大截！",
+        tip: "不加額外燃料，而是換一條好爬的山路"
+      },
+      "太多 Mg²⁺ 中和排斥，把錯配也硬壓黏住！": {
+        mood: "uhoh",
+        title: "為什麼 Mg²⁺ 過高會長出非專一雜帶？",
+        body: "兩條 DNA 骨架都帶負電，原本靠靜電排斥把「沒配好」的錯配引子彈開。太多 Mg²⁺ 會把負電排斥屏蔽掉，連錯配也被硬黏住並開始擴增！",
+        tip: "Mg²⁺ 過高 → 專一性下降，易冒雜訊曲線"
+      },
+      "鎂不足：錯配彈開，但連正確催化也變慢": {
+        mood: "uhoh",
+        title: "Mg²⁺ 偏低會怎樣？",
+        body: "雖然錯配引子不容易亂黏，但連聚合酶活性中心都缺雙鎂當幫手，延伸效率變低，PCR 產量可能大幅下降甚至起跳很晚。",
+        tip: "鎂不足 → 專一性高但催化受限"
+      },
+      "剛剛好的 Mg²⁺：正確穩穩接、錯配彈開！": {
+        mood: "cheer",
+        title: "黃金平衡區長什麼樣？",
+        body: "適中濃度的 Mg²⁺ 剛好夠供應活性中心雙金屬催化，又不會過度屏蔽 DNA 負電排斥，讓正確引子穩定延長、錯配乖乖彈開。",
+        tip: "實驗配方最佳化就是在找這段甜蜜點"
+      },
+      "游離鎂快見底啦！": {
+        mood: "uhoh",
+        title: "為什麼總鎂夠、反應卻還是跑不動？",
+        body: "dNTP 和 EDTA 都會結合 Mg²⁺。如果檢體殘留過多 EDTA 螯合劑，會把游離鎂牢牢鎖住，活性中心能用的有效鎂就見底啦！",
+        tip: "檢體純化沒把 EDTA 清乾淨，常害 qPCR 躺平"
+      },
+      "鬆開 H": {
+        mood: "spark",
+        title: "Mg²⁺ A：幫忙鬆開 3′-OH 的 H",
+        body: "在 3D 空間裡轉轉看！Mg²⁺ A 正好配位在 3′-O 與 Pα 非橋接氧之間，讓 3′-OH 更容易把質子交給接受基團。",
+        tip: "點 3D 模型任意角度看 Mg²⁺ A 的配位方向"
+      },
+      "扶穩三磷酸": {
+        mood: "happy",
+        title: "Mg²⁺ B：立體托住 α、β、γ 三磷酸",
+        body: "轉一下 3D 模型會發現三磷酸其實不是平的！Mg²⁺ B 從上方配位住三個磷酸的氧，穩穩固定受質並準備送走 PPi。",
+        tip: "Mg²⁺ B 同時配位多個磷酸氧與 Asp 殘基"
+      },
+      "進攻點": {
+        mood: "spark",
+        title: "3′-O 親核攻擊發起點",
+        body: "這裡就是 DNA 鏈的 3′ 端氧原子！它的孤對電子會沿著直線方向指向 Pα，形成新的磷酸二酯鍵。",
+        tip: "切換「下一步」看 3D 空間裡新鍵怎麼接上"
+      },
+      "新鍵接好了！": {
+        mood: "cheer",
+        title: "3′-O 與 Pα 新鍵形成！",
+        body: "原本的 3′-O 跟新核苷酸的 Pα 接在一起了，DNA 鏈成功延長一格，而 Pβ 與 Pγ 組成 PPi 往外飄走！",
+        tip: "拉動旋轉看看兩顆 Mg²⁺ 依然留在口袋裡"
+      },
+      "留 Pα、放走 PPi": {
+        mood: "happy",
+        title: "dNTP 三顆磷酸的命運",
+        body: "最靠近 dNTP 五碳糖的 Pα 會併入 DNA 新鏈；另外兩顆（Pβ、Pγ）則連同橋接氧一起變成焦磷酸 PPi 離開。",
+        tip: "PPi 離去有助於推動 DNA 合成方向"
+      },
+      "3′ 延長接點": {
+        mood: "happy",
+        title: "DNA 末端五碳糖的 3′ 號碳",
+        body: "這個五邊形就是去氧核糖環！它的 3′ 位置連著 3′-OH，是整條新鏈繼續往下長的起點。",
+        tip: "找不到 3′-OH 就無法延長（如雙去氧 ddNTP）"
+      }
+    };
+
     function hintTag(x, y, text, color = "#ffd966") {
       if (!state.hints) return "";
-      const w = Math.max(58, text.length * 11 + 16);
+      const isOpen = state.activeHint === text;
+      const badgeText = text + (isOpen ? " −" : " +");
+      const w = Math.max(72, text.length * 11 + 32);
+      const fill = isOpen ? "rgba(255, 106, 160, 0.28)" : "rgba(9, 24, 38, 0.9)";
+      const stroke = isOpen ? "#ff92be" : color;
       return `
-        <g>
-          <rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="22" rx="11" fill="rgba(9,24,38,0.88)" stroke="${color}" stroke-width="1.2"/>
-          <text x="${x}" y="${y + 3}" text-anchor="middle" font-size="11" font-weight="700" fill="${color}">${text}</text>
+        <g class="hint-tag-btn" data-hint="${text}" role="button" tabindex="0" aria-label="展開或收合提示：${text}">
+          <rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="23" rx="11.5" fill="${fill}" stroke="${stroke}" stroke-width="${isOpen ? 2 : 1.3}" ${isOpen ? 'filter="url(#glow-soft)"' : ""}/>
+          <text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="11" font-weight="800" fill="${isOpen ? "#ffffff" : color}">${badgeText}</text>
         </g>
+      `;
+    }
+
+    function renderHintPopover() {
+      if (!state.hints || !state.activeHint) return "";
+      const info = HINT_DETAILS[state.activeHint];
+      if (!info) return "";
+      return `
+        <div class="hint-popover" role="region" aria-label="白話提示詳解">
+          <div class="hint-pop-duck">${duckAvatarSVG(info.mood || "spark")}</div>
+          <div class="hint-pop-body">
+            <div class="hint-pop-head">
+              <span class="hint-pop-title">💬 ${info.title}</span>
+              <button class="hint-pop-close" id="closeHintPop" type="button">收合 ✕</button>
+            </div>
+            <p class="hint-pop-text">${info.body}</p>
+            <span class="hint-pop-tip">✨ ${info.tip}</span>
+          </div>
+        </div>
       `;
     }
 
@@ -1113,7 +1498,7 @@
             <!-- 孤對電子亮點 -->
             <circle cx="172" cy="176" r="3" fill="#ff74ad" filter="url(#glow-soft)"/>
             <circle cx="172" cy="186" r="3" fill="#ff74ad" filter="url(#glow-soft)"/>
-            <text x="148" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd98a">H⁺ 轉移至接受基團</text>
+            <text x="122" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd98a">H⁺ 轉移至接受基團</text>
           ` : ""}
           ${state.deep && step !== 2 ? `
             <circle cx="171" cy="177" r="2.4" fill="#ffd4e7"/>
@@ -1664,7 +2049,7 @@
         const persp = fov / (fov + z2);
         const sx = W * 0.5 + x1 * baseScale * persp;
         const sy = H * 0.53 + y2 * baseScale * persp;
-        const sr = a.r * (W / 560) * persp * state.zoom3d;
+        const sr = a.r * Math.min(W / 560, H / 350) * persp * state.zoom3d;
         const item = { ...a, sx, sy, sr, depth: z2, persp };
         projMap[a.id] = item;
         return item;
@@ -1766,8 +2151,9 @@
 
           if (a.label) {
             const darkTxt = ["P", "H", "MgA", "MgB"].includes(a.el);
+            const ratio = a.label.length >= 4 ? 0.43 : (a.label.length >= 3 ? 0.52 : 0.62);
             ctx.fillStyle = darkTxt ? "#152b3b" : "#ffffff";
-            ctx.font = `800 ${Math.max(9.5, Math.round(a.sr * 0.62))}px system-ui, "Noto Sans TC", sans-serif`;
+            ctx.font = `800 ${Math.max(9, Math.round(a.sr * ratio))}px system-ui, "Noto Sans TC", sans-serif`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(a.label, a.sx, a.sy + 0.5);
@@ -1776,7 +2162,8 @@
         ctx.restore();
       });
 
-      // 3D 直覺白話浮標（跟隨焦點，不被淡化的物件才顯示）
+      // 3D 直覺白話浮標（跟隨焦點，可點擊展開／收合詳解）
+      lastHintRects3D = [];
       if (state.hints) {
         const hints = [];
         if (projMap.mga && !isDim(projMap.mga)) hints.push([projMap.mga, "鬆開 H", "#6bf0c2"]);
@@ -1785,29 +2172,35 @@
         if (projMap.pa && focusRole === "dntp") hints.push([projMap.pa, "留 Pα、放走 PPi", "#ffe066"]);
         if (projMap.d_c3 && focusRole === "dna") hints.push([projMap.d_c3, "3′ 延長接點", "#8ed6ff"]);
         hints.forEach(([node, txt, col]) => {
+          const isOpen = state.activeHint === txt;
+          const labelTxt = txt + (isOpen ? " −" : " +");
           ctx.save();
-          ctx.font = `700 11px system-ui, "Noto Sans TC", sans-serif`;
-          const tw = ctx.measureText(txt).width + 14;
-          const bx = node.sx - tw / 2;
-          const by = node.sy - node.sr - 24;
-          ctx.fillStyle = "rgba(9,24,38,0.88)";
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 1.2;
+          ctx.font = `800 11px system-ui, "Noto Sans TC", sans-serif`;
+          const tw = ctx.measureText(labelTxt).width + 18;
+          const th = 22;
+          const bx = Math.max(8, Math.min(W - tw - 8, node.sx - tw / 2));
+          const by = Math.max(8, node.sy - node.sr - 28);
+          ctx.fillStyle = isOpen ? "rgba(255,106,160,0.34)" : "rgba(9,24,38,0.9)";
+          ctx.strokeStyle = isOpen ? "#ff92be" : col;
+          ctx.lineWidth = isOpen ? 2 : 1.3;
           ctx.beginPath();
-          ctx.roundRect(bx, by, tw, 20, 10);
+          ctx.roundRect(bx, by, tw, th, 11);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = col;
+          ctx.fillStyle = isOpen ? "#ffffff" : col;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(txt, node.sx, by + 10);
+          ctx.fillText(labelTxt, bx + tw / 2, by + th / 2);
           ctx.restore();
+          lastHintRects3D.push({ key: txt, x: bx, y: by, w: tw, h: th });
         });
       }
 
       lastProjected3D = projected;
       ctx.restore();
     }
+
+    let lastHintRects3D = [];
 
     function start3DLoop() {
       cancelAnimationFrame(state.rafId);
@@ -1846,10 +2239,19 @@
       canvas.onpointerup = e => {
         dragging = false;
         if (!moved) {
-          // 偵測點擊到哪顆 3D 原子
           const rect = canvas.getBoundingClientRect();
           const cx = e.clientX - rect.left;
           const cy = e.clientY - rect.top;
+
+          // 1) 優先偵測有沒有點擊到 3D 白話提示浮標
+          const hitHint = lastHintRects3D.find(h => cx >= h.x - 4 && cx <= h.x + h.w + 4 && cy >= h.y - 4 && cy <= h.y + h.h + 4);
+          if (hitHint) {
+            state.activeHint = state.activeHint === hitHint.key ? null : hitHint.key;
+            render();
+            return;
+          }
+
+          // 2) 偵測點擊到哪顆 3D 原子
           const hit = [...lastProjected3D].sort((a, b) => a.depth - b.depth)
             .find(a => Math.hypot(cx - a.sx, cy - a.sy) <= a.sr + 6);
           if (hit) {
@@ -2245,33 +2647,61 @@
         ? (state.view3d ? "3D 立體旋轉顯微鏡" : "2.5D 微光顯微鏡視窗")
         : "暗視野微光教學視窗";
 
+      document.body.classList.toggle("fs-lock", state.fullscreen);
+
+      const fsDuckStrip = state.fullscreen && state.fsDuckOpen ? `
+        <div class="fs-duck-strip">
+          <div class="hint-pop-duck">${duckAvatarSVG(duck.mood)}</div>
+          <div style="flex:1;min-width:0">
+            <strong>小波博士：</strong>${duck.lead} <span style="color:#52697a">${duck.sub}</span>
+          </div>
+          <button class="hint-pop-close" id="toggleFsDuck" style="color:#233d50;background:#ffeaf2;border-color:#f0bfd4">收起 ✕</button>
+        </div>
+      ` : "";
+
+      const fsBottomBar = state.fullscreen ? `
+        <div class="fs-bottom-bar">
+          ${controlsHTML}
+        </div>
+      ` : "";
+
       $("panel").innerHTML = `
         <div class="panel-head">
           <h2>${String(state.page + 1).padStart(2, "0")}｜${UNITS[state.page]}</h2>
           <div class="toolbar">
-            <button id="toggleHints" class="${state.hints ? "soft-active" : ""}" aria-pressed="${state.hints}">🏷️ 直覺白話提示</button>
+            <button id="toggleHints" class="${state.hints ? "soft-active" : ""}" aria-pressed="${state.hints}">🏷️ 直覺白話提示（可點開）</button>
           </div>
         </div>
 
         <div class="workspace">
           <div>
-            <div class="stage-shell">
+            <div class="stage-shell ${state.fullscreen ? "is-fullscreen" : ""}" id="stageShell">
               <div class="stage-topbar">
-                <span class="stage-badge"><span class="stage-badge-dot"></span>${stageBadgeText}</span>
+                <span class="stage-badge"><span class="stage-badge-dot"></span>${stageBadgeText}${state.fullscreen ? ` · ${UNITS[state.page]}` : ""}</span>
                 <div class="stage-pills">
                   ${supports3D ? `
                     <button class="stage-btn" id="mode25d" aria-pressed="${!state.view3d}">📐 2.5D 精細圖</button>
                     <button class="stage-btn" id="mode3d" aria-pressed="${state.view3d}">🧊 3D 自由旋轉</button>
                   ` : ""}
+                  ${state.fullscreen ? `
+                    <button class="stage-btn" id="toggleHintsFs" aria-pressed="${state.hints}">🏷️ 提示</button>
+                    <button class="stage-btn" id="toggleFsDuck" aria-pressed="${state.fsDuckOpen}">🐥 小波說話</button>
+                  ` : ""}
+                  <button class="stage-btn" id="toggleFullscreen" aria-pressed="${state.fullscreen}">${state.fullscreen ? "✕ 退出全螢幕" : "⛶ 全螢幕"}</button>
                 </div>
               </div>
               ${stageHTML}
+              ${renderHintPopover()}
+              ${fsDuckStrip}
+              ${fsBottomBar}
             </div>
 
-            <div class="stage-controls">
-              ${controlsHTML}
-              <p class="micro-note">教學示意｜分子幾何、比例與時序經簡化；部分原子及配位基團未畫出。δ 表示部分電荷。</p>
-            </div>
+            ${state.fullscreen ? "" : `
+              <div class="stage-controls">
+                ${controlsHTML}
+                <p class="micro-note">💡 帶「+」的白話提示膠囊可以直接點開看詳解，再點一次或按收合就會收起來。教學示意｜分子幾何、比例與時序經簡化；δ 表示部分電荷。</p>
+              </div>
+            `}
           </div>
 
           <aside class="companion-col">
@@ -2344,6 +2774,7 @@
       stopAutoPlay();
       state.page = p;
       state.step = 0;
+      state.activeHint = null;
       state.picked3d = null;
       state.animStepVal = 0;
       render();
@@ -2353,7 +2784,16 @@
        12. 全域事件委派
        ======================== */
     document.addEventListener("click", e => {
-      // 點擊 SVG 內的分子角色
+      // 1) 優先處理點擊 2.5D 白話提示膠囊（展開／收合）
+      const hintBtn = e.target.closest("[data-hint]");
+      if (hintBtn) {
+        const key = hintBtn.dataset.hint;
+        state.activeHint = state.activeHint === key ? null : key;
+        render();
+        return;
+      }
+
+      // 2) 點擊 SVG 內的分子角色
       const pick = e.target.closest("[data-pick]");
       if (pick) {
         const roleId = pick.dataset.pick;
@@ -2361,6 +2801,7 @@
         if (idx >= 0) {
           if (state.page === 0) {
             state.role = idx;
+            state.activeHint = null;
             render();
             return;
           } else {
@@ -2378,20 +2819,25 @@
       const b = e.target.closest("button");
       if (!b || b.disabled) return;
 
+      if (b.id === "closeHintPop") { state.activeHint = null; render(); return; }
+      if (b.id === "toggleFullscreen") { state.fullscreen = !state.fullscreen; render(); return; }
+      if (b.id === "toggleFsDuck") { state.fsDuckOpen = !state.fsDuckOpen; render(); return; }
       if (b.dataset.page !== undefined) { setPage(Number(b.dataset.page)); return; }
-      if (b.dataset.role !== undefined) { state.role = Number(b.dataset.role); render(); return; }
-      if (b.dataset.mfocus !== undefined) { state.metalFocus = Number(b.dataset.mfocus); render(); return; }
-      if (b.dataset.curve !== undefined) { state.curve = Number(b.dataset.curve); render(); return; }
+      if (b.dataset.role !== undefined) { state.role = Number(b.dataset.role); state.activeHint = null; render(); return; }
+      if (b.dataset.mfocus !== undefined) { state.metalFocus = Number(b.dataset.mfocus); state.activeHint = null; render(); return; }
+      if (b.dataset.curve !== undefined) { state.curve = Number(b.dataset.curve); state.activeHint = null; render(); return; }
       if (b.dataset.step !== undefined) {
         stopAutoPlay();
         state.step = Math.max(0, Math.min(2, state.step + Number(b.dataset.step)));
+        state.activeHint = null;
         render();
         return;
       }
-      if (b.id === "resetStep") { stopAutoPlay(); state.step = 0; render(); return; }
+      if (b.id === "resetStep") { stopAutoPlay(); state.step = 0; state.activeHint = null; render(); return; }
       if (b.id === "playStep") {
         if (state.timer !== null) { stopAutoPlay(); render(); return; }
         if (state.step >= 2) state.step = 0;
+        state.activeHint = null;
         state.timer = setInterval(() => {
           state.step++;
           if (state.step >= 2) stopAutoPlay();
@@ -2401,20 +2847,42 @@
         return;
       }
       if (b.id === "toggleDeep") { state.deep = !state.deep; render(); return; }
-      if (b.id === "toggleHints") { state.hints = !state.hints; render(); return; }
-      if (b.id === "mode25d") { state.view3d = false; cancelAnimationFrame(state.rafId); render(); return; }
-      if (b.id === "mode3d") { state.view3d = true; state.animStepVal = state.page === 0 ? 0 : state.step; render(); return; }
+      if (b.id === "toggleHints" || b.id === "toggleHintsFs") {
+        state.hints = !state.hints;
+        if (!state.hints) state.activeHint = null;
+        render();
+        return;
+      }
+      if (b.id === "mode25d") { state.view3d = false; state.activeHint = null; cancelAnimationFrame(state.rafId); render(); return; }
+      if (b.id === "mode3d") { state.view3d = true; state.activeHint = null; state.animStepVal = state.page === 0 ? 0 : state.step; render(); return; }
       if (b.id === "spin3d") { state.autoSpin = !state.autoSpin; render(); return; }
       if (b.id === "zoomIn") { state.zoom3d = Math.min(1.55, state.zoom3d + 0.14); return; }
       if (b.id === "zoomOut") { state.zoom3d = Math.max(0.68, state.zoom3d - 0.14); return; }
       if (b.id === "reset3d") { state.rotY = -0.35; state.rotX = 0.22; state.zoom3d = 1.0; state.autoSpin = false; render(); return; }
     });
 
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (state.activeHint) {
+          state.activeHint = null;
+          render();
+        } else if (state.fullscreen) {
+          state.fullscreen = false;
+          render();
+        }
+      } else if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-hint]")) {
+        e.preventDefault();
+        const key = e.target.closest("[data-hint]").dataset.hint;
+        state.activeHint = state.activeHint === key ? null : key;
+        render();
+      }
+    });
+
     document.addEventListener("input", e => {
       const id = e.target.id;
-      if (id === "mgSlider") { state.mg = Number(e.target.value); render(); return; }
-      if (id === "dntpSlider") { state.dntp = Number(e.target.value); render(); return; }
-      if (id === "edtaSlider") { state.edta = Number(e.target.value); render(); return; }
+      if (id === "mgSlider") { state.mg = Number(e.target.value); state.activeHint = null; render(); return; }
+      if (id === "dntpSlider") { state.dntp = Number(e.target.value); state.activeHint = null; render(); return; }
+      if (id === "edtaSlider") { state.edta = Number(e.target.value); state.activeHint = null; render(); return; }
     });
 
     render();
