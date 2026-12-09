@@ -339,10 +339,14 @@
     }
 
     .duck-dock {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 0;
-      max-width: 100%;
+      width: 100%;
+    }
+
+    .duck-dock.is-collapsed {
+      width: auto;
     }
 
     /* 左邊常駐的小波大頭按鈕：點牠隨時往右伸出／往左收合 */
@@ -369,8 +373,8 @@
     }
 
     .duck-trigger-face {
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       overflow: hidden;
       display: flex;
@@ -407,18 +411,21 @@
       50% { transform: scale(1.45); opacity: 0.45; }
     }
 
-    /* 可往左收合的對話氣泡本體 */
+    /* 可往左收合的滿寬對話氣泡本體 */
     .duck-drawer {
+      flex: 1 1 auto;
+      min-width: 0;
       overflow: hidden;
       transition: max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, transform 0.3s ease, margin-left 0.3s ease;
       transform-origin: left center;
       margin-left: -14px;
-      max-width: 860px;
+      max-width: 100%;
       opacity: 1;
       transform: translateX(0);
     }
 
     .duck-dock.is-collapsed .duck-drawer {
+      flex: 0 0 0;
       max-width: 0;
       max-height: 0;
       opacity: 0;
@@ -428,16 +435,28 @@
     }
 
     .duck-bubble-card {
+      width: 100%;
       background: rgba(255, 250, 252, 0.96);
       color: var(--ink-dark);
       border: 1.5px solid #f4c2d6;
-      border-radius: 18px;
-      padding: 10px 14px 10px 24px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      border-radius: 16px;
+      padding: 8px 14px 8px 24px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      min-width: 280px;
+      gap: 4px;
+    }
+
+    .duck-speech-line {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.48;
+      color: #425c70;
+    }
+
+    .duck-speech-line strong {
+      color: var(--ink-dark);
+      font-weight: 800;
     }
 
     .duck-bubble-card.is-hint-mode {
@@ -1869,6 +1888,7 @@
                   <div class="duck-title-line">
                     <span>小波博士</span>
                     <span class="duck-badge">${badge}</span>
+                    <span class="takeaway-pill">💡 ${takeaway}</span>
                   </div>
                   <div class="duck-actions">
                     ${isHintMode || isPickedMode
@@ -1877,11 +1897,7 @@
                     <button id="duckCollapse" class="duck-collapse-btn" type="button">◀ 收起</button>
                   </div>
                 </div>
-                <p class="duck-lead">${lead}</p>
-                <p class="duck-sub">${sub}</p>
-                <div class="duck-bottom-line">
-                  <span class="takeaway-pill">💡 ${takeaway}</span>
-                </div>
+                <p class="duck-speech-line"><strong>${lead}</strong> ${sub}</p>
                 ${!isHintMode && !isPickedMode && state.deep ? `
                   <div class="deep-inline">
                     <strong>進階科學筆記：</strong>
@@ -1940,7 +1956,7 @@
                 <a href="https://pubmed.ncbi.nlm.nih.gov/40436087/" target="_blank" rel="noopener">Magnesium chloride optimization in PCR, review and meta-analysis</a>；
                 <a href="https://www.neb.com/tools-and-resources/usage-guidelines/guidelines-for-pcr-optimization-with-taq-dna-polymerase" target="_blank" rel="noopener">NEB Taq PCR optimization</a>。
               </p>
-              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.0.2 · 單檔免登入、不蒐集個人資料。</p>
+              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.0.3 · 單檔免登入、不蒐集個人資料。</p>
             </div>
           </div>
         `;
@@ -2036,7 +2052,7 @@
           <div class="brand-group">
             <span class="brand-dot" aria-hidden="true"></span>
             <h1 class="brand-title">qPCR 分子探索實驗室</h1>
-            <span class="brand-ver">v2.0.2</span>
+            <span class="brand-ver">v2.0.3</span>
             <button id="openUnits" class="unit-picker-btn" type="button">☰ ${String(state.page + 1).padStart(2, "0")}｜${UNITS[state.page]} (${state.page + 1}/${UNITS.length}) ▾</button>
           </div>
 
