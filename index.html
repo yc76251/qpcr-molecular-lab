@@ -784,6 +784,39 @@
       .slider-inline input[type="range"] { flex: 1; }
     }
 
+    @keyframes jamShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(2px); }
+    }
+
+    .jam-shake {
+      animation: jamShake 0.45s ease-in-out;
+    }
+
+    .slot-toggle {
+      cursor: pointer;
+      transition: filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .slot-toggle:hover {
+      filter: drop-shadow(0 0 8px rgba(107, 240, 194, 0.65));
+    }
+
+    button.warn-active {
+      background: rgba(255, 166, 69, 0.25);
+      border-color: #ffb857;
+      color: #ffe2b3;
+    }
+
+    button.danger-active {
+      background: rgba(255, 92, 138, 0.26);
+      border-color: #ff7ba5;
+      color: #ffd1e1;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -805,6 +838,7 @@
       "活化 3′-OH",
       "親核攻擊",
       "雙金屬催化",
+      "拔零件實驗",
       "活化能",
       "濃度最佳化",
       "鎂離子分配"
@@ -822,6 +856,12 @@
       step: 0,
       role: 0,
       metalFocus: 2,
+      // 階段 2：拔零件實驗室狀態
+      labMgA: true,
+      labMgB: true,
+      labEdta: false,
+      labTried: false,
+      labFound: [],        // 收集已觸發的結果鍵：ok / noA / noB / none / edta
       mg: 1,
       dntp: 1,
       edta: 0,
@@ -1070,6 +1110,31 @@
         mood: "happy", title: "DNA 末端五碳糖的 3′ 號碳",
         body: "這個五邊形就是去氧核糖環！它的 3′ 位置連著 3′-OH，是整條新鏈繼續往下長的起點。",
         tip: "找不到 3′-OH 就無法延長（如雙去氧 ddNTP）"
+      },
+      "卡住了！O–H 鬆不開": {
+        mood: "uhoh", title: "為什麼拔掉 Mg²⁺ A 就卡在起跑線？",
+        body: "沒有 Mg²⁺ A 靠過來跟氧配位、拉低 pKa，3′-OH 上的小氫就緊緊鎖在氧上不肯走，氧的親核攻擊推不動這扇門！",
+        tip: "Mg²⁺ A 缺席 → 3′-OH 難活化，反應卡關"
+      },
+      "尾巴亂晃對不準！": {
+        mood: "uhoh", title: "為什麼拔掉 Mg²⁺ B 就打偏了？",
+        body: "少了 Mg²⁺ B 當三爪夾扶穩 α、β、γ 三磷酸，負電彼此排斥讓 dNTP 歪斜晃動；不只 Pα 對不準，反應完 PPi 也很難順利離場。",
+        tip: "Mg²⁺ B 缺席 → 受質對不準＋PPi 難離去"
+      },
+      "雙插槽全空停工": {
+        mood: "uhoh", title: "兩顆鎂離子都拔光會怎樣？",
+        body: "沒有雙 Mg²⁺ 催化，3′-OH 活不起來、dNTP 也抓不穩，DNA 聚合酶就像沒插電的工作台，幾乎無法延長新鏈。",
+        tip: "這也是為什麼 PCR 反應液忘了加 MgCl₂ 會整管躺平"
+      },
+      "EDTA 把鎂抓走了！": {
+        mood: "uhoh", title: "EDTA 螯合劑為什麼會讓 PCR 失敗？",
+        body: "EDTA 就像六隻爪子的大鉗子，對 Mg²⁺ 親和力極強，會把游離鎂全部鎖走！臨床上若 EDTA 抗凝血檢體純化沒洗乾淨，就常發生這種抑制。",
+        tip: "解方：純化移除 EDTA，或依驗證調整游離 Mg²⁺"
+      },
+      "雙鎂齊全，順利接鍵！": {
+        mood: "cheer", title: "為什麼這次門順利開了？",
+        body: "Mg²⁺ A 幫忙鬆開 3′-OH 的小氫、Mg²⁺ B 穩穩托住三磷酸並送走 PPi，兩位搭檔各司其職，新磷酸二酯鍵一氣呵成！",
+        tip: "試著點圖上 Mg²⁺ A / B 把它們拔掉，看看少誰會卡在哪"
       }
     };
 
@@ -1503,6 +1568,175 @@
     }
 
     /* ========================
+       4.5 階段 2：拔零件實驗室（2.5D 互動破壞測試）
+       ======================== */
+    function getLabOutcome() {
+      if (state.labEdta) return "edta";
+      if (state.labMgA && state.labMgB) return "ok";
+      if (!state.labMgA && state.labMgB) return "noA";
+      if (state.labMgA && !state.labMgB) return "noB";
+      return "none";
+    }
+
+    function renderKnockout25D() {
+      const outcome = getLabOutcome();
+      const tried = state.labTried;
+      const effA = state.labMgA && !state.labEdta;
+      const effB = state.labMgB && !state.labEdta;
+      const isOk = tried && outcome === "ok";
+      const isNoA = tried && (outcome === "noA" || outcome === "none" || outcome === "edta");
+      const isNoB = tried && (outcome === "noB" || outcome === "none" || outcome === "edta");
+
+      // 狀態橫幅
+      let bannerText = "點圖上 Mg²⁺ 插槽或下方開關拔掉零件，再按「⚡ 嘗試啟動反應！」";
+      let bannerStroke = "#4c8c9c", bannerFill = "rgba(16,42,64,0.86)", bannerCol = "#a8daf2";
+      if (tried) {
+        if (outcome === "ok") {
+          bannerText = "✅ 反應成功！新 O–P 鍵接上，PPi 順利離去！";
+          bannerStroke = "#4fe3b3"; bannerFill = "rgba(25,92,68,0.88)"; bannerCol = "#b8fce4";
+        } else if (outcome === "noA") {
+          bannerText = "🔒 門沒開（缺 Mg²⁺ A）：3′-OH 的小氫鬆不開，卡在起跑線！";
+          bannerStroke = "#ff7aa8"; bannerFill = "rgba(110,28,58,0.88)"; bannerCol = "#ffd0e2";
+        } else if (outcome === "noB") {
+          bannerText = "⚠️ 打偏了（缺 Mg²⁺ B）：三磷酸歪斜亂晃，Pα 對不準、PPi 難離場！";
+          bannerStroke = "#ffb857"; bannerFill = "rgba(105,64,16,0.88)"; bannerCol = "#ffe2b8";
+        } else if (outcome === "edta") {
+          bannerText = "🧲 反應卡死（EDTA 搶鎂）：螯合劑把游離 Mg²⁺ 全部夾走了！";
+          bannerStroke = "#9ec2d9"; bannerFill = "rgba(42,68,88,0.92)"; bannerCol = "#d9f0ff";
+        } else {
+          bannerText = "⛔ 雙插槽全空：缺雙 Mg²⁺ 催化，聚合酶幾乎停工！";
+          bannerStroke = "#ff7aa8"; bannerFill = "rgba(102,26,52,0.88)"; bannerCol = "#ffd0e2";
+        }
+      }
+
+      // dNTP 偏移（缺 B 時整串歪斜翹起；全空時往右下漂離）
+      const dntpTransform = isNoB
+        ? (outcome === "noB" ? "translate(16, -8) rotate(-11 330 190)" : "translate(22, 10) rotate(9 330 190)")
+        : "translate(0, 0)";
+      const ppiShift = isOk ? "translate(16, -24)" : "translate(0, 0)";
+
+      let out = `
+        <!-- 酵素口袋 -->
+        <path d="M 32 76 C 36 28, 160 22, 280 24 C 405 26, 524 30, 528 98 C 532 172, 526 276, 496 316 C 462 340, 128 340, 62 314 C 24 298, 28 146, 32 76 Z"
+              fill="url(#g-pocket)" stroke="${tried && !isOk ? "#c46888" : "#4c8c9c"}" stroke-width="1.6" stroke-dasharray="6 5"/>
+
+        <!-- 頂部狀態橫幅 -->
+        <rect x="46" y="10" width="468" height="28" rx="14" fill="${bannerFill}" stroke="${bannerStroke}" stroke-width="1.4"/>
+        <text x="280" y="28.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bannerCol}">${bannerText}</text>
+
+        <!-- 收集徽章 -->
+        <rect x="436" y="44" width="90" height="20" rx="10" fill="rgba(10,28,44,0.85)" stroke="#5b9ab8"/>
+        <text x="481" y="57.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#bce6f7">探索 ${state.labFound.length} / 5 種</text>
+
+        <!-- DNA 3' 五碳糖 -->
+        <g>
+          <path d="M 14 148 L 44 168" stroke="#53a4dc" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+          <polygon points="104,134 122,126 134,138 128,156 108,156" fill="#2c7ab8" stroke="#8ed6ff" stroke-width="1.4"/>
+          <text x="119" y="146" text-anchor="middle" font-size="9.5" font-weight="800" fill="#e6f7ff">鹼基</text>
+          ${pentoseSugar(76, 176, "去氧核糖", "left")}
+          ${bond3D(94, 200, 136, 187, "single")}
+        </g>
+
+        <!-- 3'-OH 區（缺 A 嘗試時加鎖與微震反彈回饋） -->
+        <g class="${isNoA ? "jam-shake" : ""}">
+          ${sphere(152, 184, 16, "O", "g-o", "#fff", 14)}
+          ${!isOk ? `
+            ${bond3D(152, 200, 152, 226, "single")}
+            ${sphere(152, 238, 12, "H", "g-h", "#152b3b", 12)}
+            ${isNoA ? `
+              <rect x="128" y="254" width="54" height="19" rx="9.5" fill="rgba(255,92,138,0.28)" stroke="#ff80ab"/>
+              <text x="155" y="267" text-anchor="middle" font-size="10" font-weight="800" fill="#ffd2e3">🔒 鎖死</text>
+              <path d="M 173 184 L 204 184 L 194 174 M 204 184 L 194 194" fill="none" stroke="#ff7ba5" stroke-width="2.4" stroke-dasharray="4 3"/>
+              <text x="210" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="#ff9cc0">推不動！</text>
+            ` : `<text x="152" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#ffb8d1">3′-OH</text>`}
+          ` : ""}
+        </g>
+
+        <!-- dNTP 群組（缺 B 嘗試時整個歪斜晃動） -->
+        <g transform="${dntpTransform}" style="transition: transform 0.45s ease;">
+          <g class="${isNoB ? "jam-shake" : ""}">
+            <polygon points="298,276 316,268 328,280 322,298 302,298" fill="#2c7ab8" stroke="#8ed6ff" stroke-width="1.4"/>
+            <text x="313" y="288" text-anchor="middle" font-size="9" font-weight="800" fill="#e6f7ff">鹼基</text>
+            ${pentoseSugar(272, 292, "dNTP 糖", "right")}
+            ${bond3D(258, 274, 258, 250, "single")}
+            ${sphere(258, 240, 11, "O", "g-o", "#fff", 10)}
+            ${bond3D(258, 229, 258, 202, "single")}
+            ${bond3D(258, 166, 258, 140, "double")}
+            ${sphere(258, 184, 19, "Pα", "g-p", "#152b3b", 13.5)}
+            ${sphere(258, 130, 11.5, "O", "g-o", "#fff", 11)}
+            ${!isOk ? bond3D(277, 184, 312, 184, "single") : ""}
+
+            <g transform="${ppiShift}" style="transition: transform 0.55s ease;">
+              ${sphere(323, 184, 11.5, "O", "g-o", "#fff", 10.5)}
+              ${bond3D(335, 184, 355, 184, "single")}
+              ${phosphateGroup25D(373, 184, "β")}
+              ${bond3D(391, 184, 412, 184, "single")}
+              ${sphere(423, 184, 11.5, "O", "g-o", "#fff", 10.5)}
+              ${bond3D(435, 184, 455, 184, "single")}
+              ${phosphateGroup25D(473, 184, "γ")}
+              ${isOk ? `<rect x="358" y="252" width="128" height="23" rx="11.5" fill="rgba(79,227,179,0.22)" stroke="#4fe3b3"/>
+                        <text x="422" y="267" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b8fce4">PPi 順利離去 →</text>` : ""}
+            </g>
+            ${isNoB && outcome === "noB" ? `<text x="372" y="256" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffc97a">〰️ 三磷酸歪斜亂晃對不準！</text>` : ""}
+          </g>
+        </g>
+
+        <!-- 成功時的新 O-P 鍵 -->
+        ${isOk ? `
+          ${bond3D(168, 184, 239, 184, "newbond")}
+          <rect x="167" y="150" width="76" height="22" rx="11" fill="rgba(255,114,171,0.28)" stroke="#ff82b6"/>
+          <text x="205" y="165" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffd2e6">新 O–P 鍵！</text>
+        ` : ""}
+
+        <!-- Mg²⁺ A 配位線＋可點擊插槽 -->
+        ${effA ? `${bond3D(196, 112, 158, 170, "coord-a")}${bond3D(214, 110, 249, 127, "coord-a")}` : ""}
+        <g class="slot-toggle" data-lab-toggle="A" role="button" tabindex="0" aria-label="點擊安裝或拔除 Mg²⁺ A">
+          <circle cx="200" cy="94" r="26" fill="transparent"/>
+          ${effA ? `
+            ${sphere(200, 94, 23, "Mg²⁺ A", "g-mga", "#152b3b", 11.5)}
+          ` : `
+            <circle cx="200" cy="94" r="24" fill="rgba(255,92,138,0.14)" stroke="#ff82b6" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="200" y="91" text-anchor="middle" font-size="10" font-weight="800" fill="#ffb8d1">缺 Mg²⁺ A</text>
+            <text x="200" y="104" text-anchor="middle" font-size="9" fill="#9bc5de">${state.labEdta ? "被 EDTA 抓走" : "點此裝回"}</text>
+          `}
+        </g>
+
+        <!-- Mg²⁺ B 配位線＋可點擊插槽 -->
+        ${effB ? `${bond3D(348, 100, 269, 126, "coord-b")}${bond3D(369, 114, 373, 134, "coord-b")}${bond3D(388, 104, 464, 134, "coord-b")}` : ""}
+        <g class="slot-toggle" data-lab-toggle="B" role="button" tabindex="0" aria-label="點擊安裝或拔除 Mg²⁺ B">
+          <circle cx="368" cy="94" r="26" fill="transparent"/>
+          ${effB ? `
+            ${sphere(368, 94, 23, "Mg²⁺ B", "g-mgb", "#152b3b", 11.5)}
+          ` : `
+            <circle cx="368" cy="94" r="24" fill="rgba(255,184,87,0.14)" stroke="#ffb857" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="368" y="91" text-anchor="middle" font-size="10" font-weight="800" fill="#ffd9a0">缺 Mg²⁺ B</text>
+            <text x="368" y="104" text-anchor="middle" font-size="9" fill="#9bc5de">${state.labEdta ? "被 EDTA 抓走" : "點此裝回"}</text>
+          `}
+        </g>
+
+        <!-- 若倒入 EDTA：畫出正上方把鎂鎖走的銀藍大鉗子 -->
+        ${state.labEdta ? `
+          <g>
+            <rect x="226" y="42" width="116" height="32" rx="16" fill="rgba(34,58,76,0.94)" stroke="#9ec2d9" stroke-width="1.6" stroke-dasharray="5 3"/>
+            <text x="284" y="55" text-anchor="middle" font-size="10" font-weight="800" fill="#d4ecff">🧲 EDTA 螯合鎖</text>
+            <text x="284" y="67" text-anchor="middle" font-size="9" fill="#9ec8e2">把游離 Mg²⁺ 抓光</text>
+          </g>
+        ` : ""}
+      `;
+
+      // 可點擊展開的白話提示膠囊（避開插槽與歪斜三磷酸）
+      if (state.hints && tried) {
+        if (outcome === "ok") out += hintTag(130, 304, "雙鎂齊全，順利接鍵！", "#6bf0c2");
+        else if (outcome === "noA") out += hintTag(136, 304, "卡住了！O–H 鬆不開", "#ff9cc5");
+        else if (outcome === "noB") out += hintTag(440, 304, "尾巴亂晃對不準！", "#ffc97a");
+        else if (outcome === "edta") out += hintTag(136, 304, "EDTA 把鎂抓走了！", "#9ec8e2");
+        else out += hintTag(136, 304, "雙插槽全空停工", "#ff9cc5");
+      }
+
+      return `<svg viewBox="0 0 560 350" role="img" aria-label="拔零件破壞實驗互動 2.5D 示意圖">${svgDefs()}${out}</svg>`;
+    }
+
+    /* ========================
        5. 原生 3D 球棍分子引擎（零 CDN）
        ======================== */
     const COLOR_3D = {
@@ -1833,6 +2067,60 @@
           return { ...s, deep };
         }
         case 4: {
+          const deep = [
+            "此互動實驗用來對照經典雙金屬模型中 Metal A（活化 3′-OH）、Metal B（受質定位與 PPi 離去）與螯合劑 EDTA 的不同影響。",
+            "實務上臨床採血紫頭管（EDTA 抗凝管）檢體若未充分純化移除 EDTA，游離 Mg²⁺ 不足常會導致 PCR 抑制。"
+          ];
+          const outcome = getLabOutcome();
+          if (!state.labTried) {
+            return {
+              mood: "curious",
+              badge: `拔零件實驗 · 已探索 ${state.labFound.length}／5`,
+              lead: "換你當小小實驗破壞王！點圖上的 Mg²⁺ 插槽或下方開關拔掉零件，再按「⚡ 嘗試啟動反應」！",
+              sub: "把 5 種組合都試一次，就能親眼看到少了哪一顆、門會卡在哪裡喔！",
+              takeaway: "動手拆一次，比背十遍功能記更久",
+              deep
+            };
+          }
+          const map = {
+            ok: {
+              mood: "cheer", badge: `✅ 反應成功 · 探索 ${state.labFound.length}／5`,
+              lead: "太棒了！Mg²⁺ A 跟 Mg²⁺ B 都乖乖待命，新 O–P 鍵啪答一聲接上去啦！",
+              sub: "現在試試看拔掉其中一顆 Mg²⁺，或是按「倒入 EDTA」看看會發生什麼慘案 😆",
+              takeaway: "雙鎂到位＋無過量螯合劑 → 順利延長"
+            },
+            noA: {
+              mood: "uhoh", badge: `🔒 卡關：缺 Mg²⁺ A · ${state.labFound.length}／5`,
+              lead: "卡在起跑線啦！拔掉 Mg²⁺ A 後，3′-OH 上的小氫緊緊鎖死，氧原子推不動！",
+              sub: "這就是「門沒開本身就是一句話」——沒人幫忙降低 3′-OH 的 pKa，親核攻擊發動不了。",
+              takeaway: "少了 Mg²⁺ A → 3′-OH 難活化、推不動反應"
+            },
+            noB: {
+              mood: "uhoh", badge: `⚠️ 打偏：缺 Mg²⁺ B · ${state.labFound.length}／5`,
+              lead: "哎呀歪掉了！拔掉 Mg²⁺ B 後，三磷酸尾巴沒人扶、彼此排斥亂晃對不準 Pα！",
+              sub: "不只進攻角度打歪，少了 B 穩定過渡態負電，最後的焦磷酸 PPi 也很難離場喔。",
+              takeaway: "少了 Mg²⁺ B → 三磷酸亂晃、對不準也難送走 PPi"
+            },
+            none: {
+              mood: "uhoh", badge: `⛔ 停工：雙插槽全空 · ${state.labFound.length}／5`,
+              lead: "兩顆鎂離子全休假去了！3′-OH 鎖死、dNTP 也飄走，聚合酶工作台完全開不動。",
+              sub: "忘記在 PCR 反應液裡加 MgCl₂ 時，整管曲線就會像這樣整條躺平喔！",
+              takeaway: "雙 Mg²⁺ 全缺席 → 聚合酶幾乎無法催化"
+            },
+            edta: {
+              mood: "uhoh", badge: `🧲 抑制：EDTA 搶鎂 · ${state.labFound.length}／5`,
+              lead: "中計啦！就算原本有裝雙 Mg²⁺，一倒入 EDTA 螯合劑，它就像大鉗子把游離鎂全部抓走！",
+              sub: "臨床上抽血紫頭管（EDTA 管）檢體如果核酸萃取沒洗乾淨，PCR 常會因此被抑制喔。",
+              takeaway: "過量 EDTA 螯合鎖走 Mg²⁺ → 反應被抑制"
+            }
+          };
+          const chosen = map[outcome];
+          if (state.labFound.length === 5 && outcome === "ok") {
+            chosen.sub = "🎉 哇！5 種實驗結果你全部解鎖收集完成了！你已經徹底看懂雙鎂和 EDTA 的因果囉！";
+          }
+          return { ...chosen, deep };
+        }
+        case 5: {
           const s = [
             { mood: "uhoh",  badge: "無催化高能障", lead: "哇，這座山好高！沒有聚合酶跟雙鎂穩定過渡態，分子很難爬過去。", sub: "高能障代表反應速率極慢，實驗時間內幾乎看不到延伸。", takeaway: "過渡態不穩定 → 活化自由能高" },
             { mood: "cheer", badge: "雙鎂催化低能障", lead: "矮了一大截！催化劑開了一條好爬的山路，讓反應輕鬆跨過去。", sub: "記得喔：起點和終點高度沒變，催化不是另外塞燃料給反應！", takeaway: "催化＝穩定過渡態、降低能障" },
@@ -1840,7 +2128,7 @@
           ][state.curve];
           return { ...s, deep: ["此圖起點與終點相同，僅為說明催化降低活化自由能（ΔG‡）的教學概念圖。", "不代表實際各步驟自由能數值，也非有無 Mg²⁺ 的實測動力學比較。"] };
         }
-        case 5: {
+        case 6: {
           const s = [
             { mood: "uhoh",  badge: "相對 Mg²⁺：偏低", lead: "鎂太少啦！雖然錯配不會亂黏，但連正確反應也缺幫手、起跳變慢。", sub: "把下方滑桿拉到「適中」，看看擴增與專一性的黃金平衡！", takeaway: "鎂不足 → 催化受限、產量可能掉下來" },
             { mood: "cheer", badge: "相對 Mg²⁺：適中", lead: "剛剛好！正確配對穩穩擴增，錯配的 3′ 尾巴翹起來黏不住！", sub: "每套 PCR／qPCR 配方都在找這段甜蜜點。", takeaway: "適中濃度兼顧擴增效率與引子專一性" },
@@ -1848,7 +2136,7 @@
           ][state.mg];
           return { ...s, deep: ["不同聚合酶、緩衝液、引子與檢體都會影響最佳 Mg²⁺ 濃度；本圖為定性教學，不預測 Ct 或推薦配方。", "粉紅虛線示意可能的非專一訊號（如染劑法偵測之雙股 DNA）；探針法未必出現相同曲線，實際判讀仍依檢測化學與驗證為準。"] };
         }
-        case 6: {
+        case 7: {
           const f = 12 - state.dntp * 2 - state.edta * 2;
           return {
             mood: f <= 4 ? "uhoh" : (f >= 8 ? "cheer" : "happy"),
@@ -1956,7 +2244,7 @@
                 <a href="https://pubmed.ncbi.nlm.nih.gov/40436087/" target="_blank" rel="noopener">Magnesium chloride optimization in PCR, review and meta-analysis</a>；
                 <a href="https://www.neb.com/tools-and-resources/usage-guidelines/guidelines-for-pcr-optimization-with-taq-dna-polymerase" target="_blank" rel="noopener">NEB Taq PCR optimization</a>。
               </p>
-              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.0.3 · 單檔免登入、不蒐集個人資料。</p>
+              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.1 · 單檔免登入、不蒐集個人資料。</p>
             </div>
           </div>
         `;
@@ -1988,7 +2276,7 @@
             <canvas id="mol3dCanvas" class="mol3d" aria-label="可自由旋轉的 3D 分子模型"></canvas>
           </div>
         `;
-      } else if (state.page === 5) {
+      } else if (state.page === 6) {
         visualHTML = renderPrimerAndCurveDual();
       } else {
         let svgContent = "";
@@ -1996,7 +2284,8 @@
         else if (state.page === 1) svgContent = renderActivation25D(state.step);
         else if (state.page === 2) svgContent = renderMolecular25D(state.step, "attack");
         else if (state.page === 3) svgContent = renderMolecular25D(state.step, "metals");
-        else if (state.page === 4) svgContent = renderEnergySVG();
+        else if (state.page === 4) svgContent = renderKnockout25D();
+        else if (state.page === 5) svgContent = renderEnergySVG();
         else svgContent = renderPoolSVG();
         visualHTML = `<div class="stage-visual">${svgContent}</div>`;
       }
@@ -2018,8 +2307,16 @@
           <span class="step-pill">步驟 ${state.step + 1} / 3</span>
         `;
       } else if (state.page === 4) {
-        bottomCenter = ["只看高能障", "只看低能障", "同時比較"].map((t, i) => `<button data-curve="${i}" aria-pressed="${state.curve === i}">${t}</button>`).join("");
+        bottomCenter = `
+          <button id="labToggleA" class="${state.labMgA && !state.labEdta ? "mint-active" : "danger-active"}" aria-pressed="${state.labMgA && !state.labEdta}">${state.labMgA ? "🟢 Mg²⁺ A：已裝" : "⭕ Mg²⁺ A：已拔"}</button>
+          <button id="labToggleB" class="${state.labMgB && !state.labEdta ? "warn-active" : "danger-active"}" aria-pressed="${state.labMgB && !state.labEdta}">${state.labMgB ? "🟠 Mg²⁺ B：已裝" : "⭕ Mg²⁺ B：已拔"}</button>
+          <button id="labToggleEdta" class="${state.labEdta ? "danger-active" : ""}" aria-pressed="${state.labEdta}">${state.labEdta ? "🧲 已倒入 EDTA" : "🧪 倒入 EDTA"}</button>
+          <button id="labTry" class="primary">⚡ 嘗試啟動反應！</button>
+          <button id="labReset">↺ 裝回零件</button>
+        `;
       } else if (state.page === 5) {
+        bottomCenter = ["只看高能障", "只看低能障", "同時比較"].map((t, i) => `<button data-curve="${i}" aria-pressed="${state.curve === i}">${t}</button>`).join("");
+      } else if (state.page === 6) {
         const catPct = [25, 92, 60][state.mg], misPct = [24, 58, 92][state.mg];
         bottomCenter = `
           <label class="slider-inline">
@@ -2052,7 +2349,7 @@
           <div class="brand-group">
             <span class="brand-dot" aria-hidden="true"></span>
             <h1 class="brand-title">qPCR 分子探索實驗室</h1>
-            <span class="brand-ver">v2.0.3</span>
+            <span class="brand-ver">v2.1</span>
             <button id="openUnits" class="unit-picker-btn" type="button">☰ ${String(state.page + 1).padStart(2, "0")}｜${UNITS[state.page]} (${state.page + 1}/${UNITS.length}) ▾</button>
           </div>
 
@@ -2125,6 +2422,23 @@
         return;
       }
 
+      // 拔零件實驗室：直接點圖上的 Mg²⁺ A / B 插槽拔掉或裝回
+      const labSlot = e.target.closest("[data-lab-toggle]");
+      if (labSlot) {
+        const which = labSlot.dataset.labToggle;
+        if (state.labEdta) {
+          state.labEdta = false;
+        } else if (which === "A") {
+          state.labMgA = !state.labMgA;
+        } else {
+          state.labMgB = !state.labMgB;
+        }
+        state.labTried = false;
+        state.activeHint = null;
+        render();
+        return;
+      }
+
       const pick = e.target.closest("[data-pick]");
       if (pick) {
         const idx = ROLES.findIndex(r => r.id === pick.dataset.pick);
@@ -2176,6 +2490,48 @@
           if (state.step >= 2) stopAutoPlay();
           render();
         }, 1900);
+        render();
+        return;
+      }
+      // 階段 2：拔零件實驗室控制鈕
+      if (b.id === "labToggleA") {
+        state.labEdta = false;
+        state.labMgA = !state.labMgA;
+        state.labTried = false;
+        state.activeHint = null;
+        render();
+        return;
+      }
+      if (b.id === "labToggleB") {
+        state.labEdta = false;
+        state.labMgB = !state.labMgB;
+        state.labTried = false;
+        state.activeHint = null;
+        render();
+        return;
+      }
+      if (b.id === "labToggleEdta") {
+        state.labEdta = !state.labEdta;
+        state.labTried = false;
+        state.activeHint = null;
+        render();
+        return;
+      }
+      if (b.id === "labTry") {
+        state.labTried = true;
+        const out = getLabOutcome();
+        if (!state.labFound.includes(out)) state.labFound.push(out);
+        state.activeHint = null;
+        state.duckOpen = true;
+        render();
+        return;
+      }
+      if (b.id === "labReset") {
+        state.labMgA = true;
+        state.labMgB = true;
+        state.labEdta = false;
+        state.labTried = false;
+        state.activeHint = null;
         render();
         return;
       }
