@@ -2,136 +2,132 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>qPCR 分子探索實驗室｜鎂離子</title>
-  <meta name="description" content="互動式 qPCR 鎂離子催化探索實驗室：透過 2.5D 立體分子、3D 自由旋轉模型與可愛小鴨解說，理解雙金屬催化機制、活化能與濃度最佳化。">
+  <meta name="description" content="全螢幕沉浸式 qPCR 鎂離子探索實驗室：2.5D 立體分子、3D 自由旋轉模型與粉紅小鴨小波博士互動解說。">
   <style>
     :root {
-      --bg-top: #fff5f8;
-      --bg-mid: #f7fcfb;
-      --bg-bot: #eef6ff;
-      --paper: #ffffff;
-      --paper-soft: #fff9fb;
-      --ink: #1e3345;
-      --muted: #587082;
-      --line: #e2edf2;
-      --pink: #e8528a;
-      --pink-deep: #b83268;
-      --pink-soft: #ffeaf2;
-      --mint: #2ea67d;
-      --mint-soft: #e6f8f1;
-      --blue: #3898dc;
-      --amber: #e69224;
-      --stage-bg1: #0b1b2b;
-      --stage-bg2: #122940;
-      --stage-border: #203f5d;
-      --radius-lg: 24px;
-      --radius-md: 16px;
-      --shadow-card: 0 14px 36px rgba(24, 52, 74, 0.08);
-      --shadow-soft: 0 6px 18px rgba(24, 52, 74, 0.06);
+      --stage-bg1: #071421;
+      --stage-bg2: #122c44;
+      --surface-dark: rgba(10, 26, 42, 0.86);
+      --surface-line: rgba(164, 212, 242, 0.22);
+      --ink-light: #ebf6ff;
+      --muted-light: #9ec3dc;
+      --ink-dark: #1d3446;
+      --muted-dark: #546d80;
+      --pink: #ff6aa0;
+      --pink-deep: #d63d78;
+      --mint: #4fe3b3;
+      --amber: #ffb857;
+      --gold: #ffe066;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(145deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
-      color: var(--ink);
+      height: 100%;
+      background: var(--stage-bg1);
+      color: var(--ink-light);
       font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      font-size: 16px;
-      line-height: 1.65;
+      font-size: 15px;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px 18px 36px;
+    /* 預設滿版暗視野顯微鏡劇院 */
+    .theater {
+      height: 100dvh;
+      min-height: 600px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 42%, var(--stage-bg2) 0%, var(--stage-bg1) 78%);
+      position: relative;
+      overflow: hidden;
     }
 
-    /* Header */
-    .hero {
-      background: linear-gradient(125deg, #fff8fa 0%, #ffffff 55%, #eefaf7 100%);
-      border: 1px solid #f5dfe7;
-      border-radius: var(--radius-lg);
-      padding: 24px 28px;
-      box-shadow: var(--shadow-card);
+    /* 頂部精簡導覽列 */
+    .theater-top {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 10px;
       flex-wrap: wrap;
+      padding: 10px 16px;
+      background: rgba(6, 17, 28, 0.82);
+      border-bottom: 1px solid var(--surface-line);
+      backdrop-filter: blur(10px);
+      z-index: 30;
     }
 
-    .hero-eyebrow {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: var(--pink-deep);
-      text-transform: uppercase;
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
     }
 
-    .hero h1 {
-      margin: 4px 0 6px;
-      font-size: clamp(24px, 3.6vw, 36px);
-      line-height: 1.22;
-      letter-spacing: -0.01em;
-      color: var(--ink);
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 10px var(--mint);
+      flex-shrink: 0;
     }
 
-    .hero-sub {
+    .brand-title {
       margin: 0;
-      color: var(--muted);
-      font-size: 15px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      white-space: nowrap;
     }
 
-    .hero-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .version-tag {
-      font-size: 12px;
+    .brand-ver {
+      font-size: 11px;
       font-weight: 700;
-      color: var(--muted);
-      background: #f2f7f9;
-      padding: 5px 12px;
+      color: #a9d0e8;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
       border-radius: 999px;
-      border: 1px solid var(--line);
+      border: 1px solid rgba(173, 217, 245, 0.22);
     }
 
-    /* Top unit navigation */
-    .unit-nav {
+    .top-actions {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
       flex-wrap: wrap;
-      margin: 16px 0 12px;
     }
 
+    /* 共用暗底按鈕 */
     button {
       font: inherit;
-      border: 1px solid #d2e2e9;
-      background: #ffffff;
-      color: var(--ink);
-      border-radius: 13px;
-      padding: 9px 14px;
-      min-height: 44px;
       cursor: pointer;
-      font-weight: 650;
-      font-size: 14px;
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      border-radius: 999px;
+      border: 1px solid rgba(173, 217, 245, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eaf6ff;
+      padding: 6px 13px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
     }
 
     button:hover:not(:disabled) {
-      background: #fff3f7;
-      border-color: #f0adc6;
+      background: rgba(255, 255, 255, 0.17);
+      border-color: rgba(173, 217, 245, 0.55);
     }
 
     button:active:not(:disabled) {
@@ -140,165 +136,78 @@
 
     button[aria-pressed="true"],
     button.primary {
-      background: var(--pink-deep);
+      background: var(--pink);
+      border-color: var(--pink);
       color: #ffffff;
-      border-color: var(--pink-deep);
-      box-shadow: 0 6px 14px rgba(184, 50, 104, 0.22);
+      box-shadow: 0 4px 14px rgba(255, 106, 160, 0.34);
     }
 
     button[aria-pressed="true"]:hover:not(:disabled),
     button.primary:hover:not(:disabled) {
-      background: #9f2757;
-      border-color: #9f2757;
+      background: var(--pink-deep);
+      border-color: var(--pink-deep);
     }
 
-    button.soft-active {
-      background: #e6f6f0;
-      color: #166a4e;
-      border-color: #8fd2b8;
+    button.mint-active {
+      background: rgba(79, 227, 179, 0.22);
+      border-color: var(--mint);
+      color: #b7fce3;
     }
 
     button:disabled {
-      opacity: 0.42;
+      opacity: 0.36;
       cursor: not-allowed;
     }
 
     button:focus-visible,
     input:focus-visible,
-    summary:focus-visible,
     a:focus-visible {
-      outline: 3px solid #1666a8;
+      outline: 2.5px solid #6bd4ff;
       outline-offset: 2px;
     }
 
-    /* Main Panel */
-    .panel {
-      background: var(--paper);
-      border: 1px solid #eaf1f5;
-      border-radius: var(--radius-lg);
-      padding: clamp(16px, 2.8vw, 26px);
-      box-shadow: var(--shadow-card);
+    .unit-picker-btn {
+      background: rgba(79, 227, 179, 0.15);
+      border-color: rgba(79, 227, 179, 0.45);
+      color: #c8fced;
     }
 
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .panel-head h2 {
-      margin: 0;
-      font-size: clamp(19px, 2.5vw, 24px);
-      line-height: 1.3;
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .toolbar button {
-      min-height: 38px;
-      padding: 6px 12px;
-      font-size: 13px;
-      border-radius: 999px;
-    }
-
-    /* Two-column layout */
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
-
-    /* Dark-field Microscope Stage */
-    .stage-shell {
-      background: radial-gradient(circle at 50% 42%, var(--stage-bg2) 0%, var(--stage-bg1) 78%);
-      border: 1px solid var(--stage-border);
-      border-radius: 20px;
-      padding: 12px;
-      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.35), var(--shadow-soft);
+    /* 中央超大主舞台 */
+    .stage-main {
+      flex: 1 1 auto;
+      min-height: 0;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 14px 6px;
+      gap: 8px;
       overflow: hidden;
     }
 
-    .stage-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .stage-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: #a9d6ef;
-      letter-spacing: 0.04em;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stage-badge-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4fe3b3;
-      box-shadow: 0 0 8px #4fe3b3;
-    }
-
-    .stage-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .stage-btn {
-      min-height: 34px;
-      padding: 4px 11px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #e4f2fb;
-      border: 1px solid rgba(173, 217, 245, 0.28);
-    }
-
-    .stage-btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(173, 217, 245, 0.52);
-    }
-
-    .stage-btn[aria-pressed="true"] {
-      background: #ff6aa0;
-      color: #ffffff;
-      border-color: #ff6aa0;
-      box-shadow: 0 0 14px rgba(255, 106, 160, 0.38);
-    }
-
-    .stage-canvas-wrap {
+    .stage-visual {
+      flex: 1 1 auto;
+      min-height: 0;
       position: relative;
-      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 48%, rgba(30, 74, 108, 0.28), rgba(6, 16, 26, 0.48));
+      border: 1px solid rgba(164, 212, 242, 0.14);
       overflow: hidden;
-      background: radial-gradient(circle at 50% 48%, rgba(30, 74, 108, 0.34), rgba(8, 19, 31, 0.65));
     }
 
-    .stage-canvas-wrap svg {
-      width: 100%;
-      height: auto;
+    .stage-visual svg {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
       display: block;
     }
 
     canvas.mol3d {
       width: 100%;
-      aspect-ratio: 560 / 350;
+      height: 100%;
       display: block;
       cursor: grab;
       touch-action: none;
@@ -308,593 +217,552 @@
       cursor: grabbing;
     }
 
-    .hud-3d {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(175, 216, 242, 0.14);
-      font-size: 12px;
-      color: #b7d7ec;
-    }
-
-    .hud-3d-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .stage-subchart {
-      margin-top: 10px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(175, 216, 242, 0.18);
-      background: rgba(8, 21, 34, 0.72);
-    }
-
-    /* Interactive SVG clickable parts */
-    .pickable {
-      cursor: pointer;
-      transition: opacity 0.25s ease, filter 0.25s ease;
-    }
-
-    .pickable:hover {
-      filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.55));
-    }
-
-    .dimmed {
-      opacity: 0.26;
-    }
-
-    .focused {
-      filter: drop-shadow(0 0 10px rgba(255, 175, 210, 0.85));
-    }
-
-    /* Controls below stage */
-    .stage-controls {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
+    /* 單元 6 上下雙圖配置 */
+    .dual-visual {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       gap: 10px;
+      align-items: stretch;
     }
 
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .step-badge {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      background: #f2f7fa;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-left: auto;
-    }
-
-    .slider-card {
-      background: #f6fafc;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .slider-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .slider-val {
-      color: var(--pink-deep);
-      background: var(--pink-soft);
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 13px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--pink-deep);
-      cursor: pointer;
-    }
-
-    .micro-note {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin: 4px 0 0;
-    }
-
-    /* Right column: Cute Duckie Companion & Speech Bubble */
-    .companion-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .duck-stage {
-      background: linear-gradient(160deg, #fff6f9 0%, #ffffff 70%);
-      border: 1px solid #f4d8e4;
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow-soft);
-    }
-
-    .duck-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .duck-avatar {
-      width: 72px;
-      height: 72px;
-      flex: 0 0 72px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff, #ffe3ee 72%);
-      border: 2px solid #f5bfd4;
+    .dual-pane {
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 48%, rgba(28, 70, 102, 0.28), rgba(6, 16, 26, 0.56));
+      border: 1px solid rgba(164, 212, 242, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 14px rgba(232, 82, 138, 0.14);
-      animation: duckBob 3.4s ease-in-out infinite;
+      padding: 6px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .dual-pane svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    /* 3D 浮動微調條 */
+    .hud-3d-float {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 12;
+      background: rgba(7, 20, 33, 0.72);
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(164, 212, 242, 0.22);
+      backdrop-filter: blur(6px);
+    }
+
+    .hud-3d-tip {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 12px;
+      color: #a9d2ea;
+      background: rgba(7, 20, 33, 0.65);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(164, 212, 242, 0.18);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-3d-float button {
+      min-height: 30px;
+      padding: 2px 10px;
+      font-size: 12px;
+    }
+
+    /* 單元 6 迷你狀態條（浮在右上） */
+    .meters-inline {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(8, 22, 36, 0.78);
+      border: 1px solid rgba(164, 212, 242, 0.2);
+      font-size: 12px;
+    }
+
+    .meter-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meter-bar {
+      width: 68px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .meter-bar span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* SVG 互動元素 */
+    .pickable { cursor: pointer; transition: opacity 0.22s ease, filter 0.22s ease; }
+    .pickable:hover { filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.5)); }
+    .dimmed { opacity: 0.24; }
+    .focused { filter: drop-shadow(0 0 10px rgba(255, 175, 210, 0.85)); }
+    .hint-tag-btn { cursor: pointer; transition: filter 0.16s ease; }
+    .hint-tag-btn:hover { filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 224, 102, 0.55)); }
+
+    /* ============================
+       小波博士「往左收合」可愛對話匣
+       ============================ */
+    .duck-dock-row {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 2px 2px 0;
+      min-height: 60px;
+      z-index: 20;
+    }
+
+    .duck-dock {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      max-width: 100%;
+    }
+
+    /* 左邊常駐的小波大頭按鈕：點牠隨時往右伸出／往左收合 */
+    .duck-trigger {
+      position: relative;
+      z-index: 3;
+      padding: 4px;
+      min-height: auto;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #ffffff, #ffe2ee);
+      border: 2.5px solid #ff94be;
+      box-shadow: 0 6px 18px rgba(255, 106, 160, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #a62b5c;
+      flex-shrink: 0;
+    }
+
+    .duck-trigger:hover {
+      background: linear-gradient(145deg, #ffffff, #ffd4e6);
+      border-color: #ff6aa0;
+      transform: scale(1.03);
+    }
+
+    .duck-trigger-face {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: duckBob 3.2s ease-in-out infinite;
     }
 
     @keyframes duckBob {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
+      50% { transform: translateY(-2.5px); }
     }
 
-    .duck-name {
+    .duck-collapsed-pill {
+      padding-right: 10px;
+      font-size: 13px;
       font-weight: 800;
-      font-size: 16px;
-      color: var(--pink-deep);
-      display: flex;
+      color: #a62b5c;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
     }
 
-    .duck-role-tag {
-      font-size: 11.5px;
-      font-weight: 700;
-      background: #e9f8f2;
-      color: #197455;
-      padding: 2px 9px;
-      border-radius: 999px;
+    .duck-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff5295;
+      animation: pulseDot 1.8s ease-in-out infinite;
     }
 
-    .duck-subtitle {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
     }
 
-    .speech-bubble {
-      position: relative;
-      background: #ffffff;
-      border: 1.5px solid #f0cada;
+    /* 可往左收合的對話氣泡本體 */
+    .duck-drawer {
+      overflow: hidden;
+      transition: max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, transform 0.3s ease, margin-left 0.3s ease;
+      transform-origin: left center;
+      margin-left: -14px;
+      max-width: 860px;
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .duck-dock.is-collapsed .duck-drawer {
+      max-width: 0;
+      max-height: 0;
+      opacity: 0;
+      transform: translateX(-24px);
+      margin-left: 0;
+      pointer-events: none;
+    }
+
+    .duck-bubble-card {
+      background: rgba(255, 250, 252, 0.96);
+      color: var(--ink-dark);
+      border: 1.5px solid #f4c2d6;
       border-radius: 18px;
-      padding: 14px 16px;
-      box-shadow: 0 4px 12px rgba(184, 50, 104, 0.06);
-    }
-
-    .speech-bubble::before {
-      content: "";
-      position: absolute;
-      top: -9px;
-      left: 28px;
-      width: 15px;
-      height: 15px;
-      background: #ffffff;
-      border-left: 1.5px solid #f0cada;
-      border-top: 1.5px solid #f0cada;
-      transform: rotate(45deg);
-    }
-
-    .speech-lead {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.55;
-    }
-
-    .speech-sub {
-      margin: 8px 0 0;
-      font-size: 14.5px;
-      color: #3f586b;
-      line-height: 1.6;
-    }
-
-    .takeaway-chip {
-      margin-top: 11px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #fff3da;
-      color: #7c4d08;
-      border: 1px solid #f3d598;
-      border-radius: 12px;
-      padding: 6px 11px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .deep-toggle-wrap {
-      margin-top: 12px;
+      padding: 10px 14px 10px 24px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-
-    .deep-toggle-btn {
-      width: 100%;
-      justify-content: space-between;
-      background: #f3f9fd;
-      border-color: #cde2f0;
-      color: #1c537a;
-      border-radius: 14px;
-      font-size: 13.5px;
-    }
-
-    .deep-toggle-btn[aria-pressed="true"] {
-      background: #1b5c8a;
-      border-color: #1b5c8a;
-      color: #ffffff;
-    }
-
-    .deep-drawer {
-      background: #f0f8ff;
-      border: 1px solid #cce3f5;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      color: #24455d;
-      line-height: 1.62;
-    }
-
-    .deep-drawer ul {
-      margin: 6px 0 0;
-      padding-left: 18px;
-    }
-
-    .deep-drawer li {
-      margin-bottom: 5px;
-    }
-
-    /* Meters for Unit 6 */
-    .meters-box {
-      background: #f8fbfd;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .meter-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13.5px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .meter-track {
-      height: 11px;
-      background: #e3edf2;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .meter-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.3s ease, background 0.3s ease;
-    }
-
-    /* Compact color legend */
-    .legend-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding: 10px 12px;
-      background: #f7fafc;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      font-size: 12.5px;
-      font-weight: 650;
-      color: #365063;
-    }
-
-    .legend-dot-chip {
-      display: inline-flex;
-      align-items: center;
       gap: 5px;
-      background: #ffffff;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid #e1ebf0;
+      min-width: 280px;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
+    .duck-bubble-card.is-hint-mode {
+      background: rgba(255, 251, 238, 0.97);
+      border-color: #f3ca6b;
     }
 
-    /* Panel footer nav */
-    .panel-foot {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    footer {
-      margin-top: 22px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    footer details {
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px 16px;
-      margin-bottom: 10px;
-    }
-
-    footer summary {
-      cursor: pointer;
-      font-weight: 750;
-      color: var(--ink);
-    }
-
-    footer a {
-      color: #1f5f8f;
-    }
-
-    /* Fullscreen Microscope Mode & Interactive Hint Popover */
-    body.fs-lock {
-      overflow: hidden;
-    }
-
-    .stage-shell.is-fullscreen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      border-radius: 0;
-      border: none;
-      padding: 14px 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background: radial-gradient(circle at 50% 44%, #14324d 0%, #081523 82%);
-    }
-
-    .stage-shell.is-fullscreen .stage-canvas-wrap {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stage-shell.is-fullscreen .stage-canvas-wrap svg {
-      width: auto;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-    }
-
-    .stage-shell.is-fullscreen canvas.mol3d {
-      width: 100%;
-      height: 100%;
-      aspect-ratio: auto;
-    }
-
-    .stage-shell.is-fullscreen .stage-subchart {
-      flex: 0 0 34%;
-      min-height: 150px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stage-shell.is-fullscreen .stage-subchart svg {
-      height: 100%;
-      width: auto;
-      max-width: 100%;
-    }
-
-    .hint-tag-btn {
-      cursor: pointer;
-      transition: filter 0.18s ease, opacity 0.18s ease;
-    }
-
-    .hint-tag-btn:hover {
-      filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 224, 102, 0.55));
-    }
-
-    /* Interactive Hint Popover inside Microscope Stage */
-    .hint-popover {
-      margin-top: 10px;
-      background: rgba(10, 27, 43, 0.94);
-      border: 1.5px solid rgba(255, 217, 102, 0.65);
-      border-radius: 16px;
-      padding: 12px 14px;
-      color: #edf7ff;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      animation: popIn 0.2s ease-out;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .hint-pop-duck {
-      width: 44px;
-      height: 44px;
-      flex: 0 0 44px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff, #ffe3ee 75%);
-      border: 1.5px solid #f5bfd4;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .hint-pop-body {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .hint-pop-head {
+    .duck-bubble-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 4px;
+      flex-wrap: wrap;
     }
 
-    .hint-pop-title {
-      font-size: 14px;
+    .duck-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13px;
       font-weight: 800;
-      color: #ffe382;
+      color: #b42d64;
     }
 
-    .hint-pop-close {
-      min-height: 28px;
-      padding: 2px 10px;
-      font-size: 12px;
+    .duck-bubble-card.is-hint-mode .duck-title-line {
+      color: #8f5700;
+    }
+
+    .duck-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e5f8f0;
+      color: #156e50;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #e4f2fb;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      white-space: nowrap;
+    }
+
+    .duck-bubble-card.is-hint-mode .duck-badge {
+      background: #ffefc7;
+      color: #875000;
+    }
+
+    .duck-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    .hint-pop-close:hover {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.42);
+    .duck-mini-btn {
+      min-height: 28px;
+      padding: 2px 10px;
+      font-size: 12px;
+      background: #f0f6fa;
+      color: #214e70;
+      border: 1px solid #c9dfee;
     }
 
-    .hint-pop-text {
+    .duck-mini-btn:hover {
+      background: #e2eff8;
+      border-color: #9dc3de;
+    }
+
+    .duck-mini-btn[aria-pressed="true"] {
+      background: #1c5f8f;
+      border-color: #1c5f8f;
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    .duck-collapse-btn {
+      min-height: 28px;
+      padding: 2px 10px;
+      font-size: 12px;
+      background: #ffeaf2;
+      color: #a62b5c;
+      border: 1px solid #f2bdd2;
+    }
+
+    .duck-collapse-btn:hover {
+      background: #ffd8e7;
+      border-color: #e88eb1;
+    }
+
+    .duck-lead {
       margin: 0;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #d9eefb;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      line-height: 1.45;
     }
 
-    .hint-pop-tip {
-      margin-top: 6px;
-      display: inline-block;
+    .duck-sub {
+      margin: 0;
+      font-size: 13px;
+      color: #465f73;
+      line-height: 1.48;
+    }
+
+    .duck-bottom-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .takeaway-pill {
       font-size: 12px;
       font-weight: 700;
-      color: #8bf0cc;
-      background: rgba(79, 216, 166, 0.14);
+      background: #fff3d6;
+      color: #7c4d08;
+      border: 1px solid #f2d48f;
       padding: 2px 9px;
       border-radius: 999px;
     }
 
-    /* Fullscreen compact bottom bar */
-    .fs-bottom-bar {
+    .deep-inline {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #edf6fd;
+      border: 1px solid #c5dff2;
+      font-size: 12.5px;
+      color: #21435c;
+    }
+
+    .deep-inline ul {
+      margin: 2px 0 0;
+      padding-left: 16px;
+    }
+
+    .deep-inline li {
+      margin-bottom: 3px;
+    }
+
+    /* 底部主操控列（上一關 ｜ 本關互動 ｜ 下一關） */
+    .theater-bottom {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(9, 23, 37, 0.85);
-      border: 1px solid rgba(173, 217, 245, 0.2);
-      color: #dff1fc;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(6, 17, 28, 0.88);
+      border-top: 1px solid var(--surface-line);
+      z-index: 25;
     }
 
-    .fs-bottom-bar button {
-      min-height: 36px;
-      padding: 5px 12px;
+    .bottom-center {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #b7dcf2;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .slider-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(164, 212, 242, 0.22);
+      border-radius: 999px;
+      padding: 5px 14px;
       font-size: 13px;
-      background: rgba(255, 255, 255, 0.09);
-      color: #eef7fd;
-      border-color: rgba(173, 217, 245, 0.28);
+      font-weight: 700;
+      color: #eaf6ff;
     }
 
-    .fs-bottom-bar button:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(173, 217, 245, 0.55);
+    .slider-inline input[type="range"] {
+      width: 118px;
+      accent-color: var(--pink);
+      cursor: pointer;
     }
 
-    .fs-bottom-bar button[aria-pressed="true"],
-    .fs-bottom-bar button.primary {
-      background: #e8528a;
-      border-color: #e8528a;
+    .slider-val-tag {
+      color: #ffd966;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* 漂浮抽屜（單元目錄 / 文獻與色標說明） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 11, 18, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: var(--ink-dark);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--ink-dark);
+    }
+
+    .modal-close {
+      background: #ffeaf2;
+      color: #a62b5c;
+      border-color: #f0bfd4;
+    }
+
+    .modal-close:hover {
+      background: #ffd6e6;
+      border-color: #e48eb0;
+    }
+
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .unit-grid button {
+      background: #f5f9fc;
+      color: var(--ink-dark);
+      border-color: #d6e4ec;
+      border-radius: 14px;
+      padding: 12px 14px;
+      justify-content: flex-start;
+    }
+
+    .unit-grid button:hover {
+      background: #fff0f6;
+      border-color: #f0adc8;
+    }
+
+    .unit-grid button[aria-pressed="true"] {
+      background: var(--pink-deep);
+      border-color: var(--pink-deep);
       color: #ffffff;
     }
 
-    .fs-bottom-bar .slider-card {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(173, 217, 245, 0.2);
-      color: #e8f5fd;
-      padding: 6px 12px;
-      flex: 1 1 200px;
-    }
-
-    .fs-bottom-bar .step-badge {
-      background: rgba(255, 255, 255, 0.1);
-      color: #cde8f9;
-    }
-
-    .fs-duck-strip {
-      flex: 0 0 auto;
-      background: rgba(255, 246, 249, 0.95);
-      color: var(--ink);
-      border-radius: 14px;
-      padding: 10px 14px;
+    .legend-grid {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13.5px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
     }
 
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f4f8fb;
+      border: 1px solid #dbe8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .modal-card a { color: #1a5c8f; }
+    .modal-card p { margin: 8px 0; font-size: 13.5px; color: #365063; line-height: 1.65; }
+
+    /* 手機響應式（如 S26 Ultra） */
     @media (max-width: 820px) {
-      main { padding: 12px 10px 28px; }
-      .hero { padding: 18px; }
-      .hero-meta { align-items: flex-start; }
-      .workspace { grid-template-columns: 1fr; }
-      .unit-nav button { flex: 1 1 calc(50% - 8px); font-size: 13.5px; padding: 8px 10px; }
-      .btn-row button { flex: 1 1 auto; }
-      .step-badge { margin-left: 0; }
-      .duck-avatar { width: 62px; height: 62px; flex-basis: 62px; }
-      .stage-shell.is-fullscreen { padding: 10px; }
+      .theater {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+      .theater-top { padding: 8px 10px; gap: 6px; }
+      .brand-title { font-size: 14.5px; }
+      .brand-ver { display: none; }
+      .stage-main { padding: 8px 10px 10px; flex: 0 0 auto; gap: 10px; overflow: visible; }
+      .stage-visual { flex: 0 0 auto; min-height: 230px; max-height: none; }
+      .stage-visual svg { width: 100%; height: auto; }
+      canvas.mol3d { min-height: 250px; height: 40dvh; }
+      .dual-visual { grid-template-columns: 1fr; flex: 0 0 auto; }
+      .dual-pane { min-height: 190px; }
+      .hud-3d-tip { display: none; }
+      .duck-dock-row { min-height: 54px; }
+      .duck-trigger-face { width: 44px; height: 44px; }
+      .duck-bubble-card { min-width: 0; padding: 9px 11px 9px 20px; }
+      .duck-lead { font-size: 13.5px; }
+      .duck-sub { font-size: 12.5px; }
+      .theater-bottom {
+        margin-top: auto;
+        padding: 10px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+      }
+      .bottom-center { order: -1; flex: 1 0 100%; }
+      .theater-bottom button { padding: 6px 11px; font-size: 12.5px; min-height: 38px; }
+      .slider-inline { width: 100%; justify-content: space-between; }
+      .slider-inline input[type="range"] { flex: 1; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -906,38 +774,7 @@
   </style>
 </head>
 <body>
-  <main>
-    <header class="hero">
-      <div>
-        <div class="hero-eyebrow">MOLECULAR EXPLORATION LAB · PINKDUCKLAB</div>
-        <h1>qPCR 分子探索實驗室</h1>
-        <p class="hero-sub">跟著實驗室小鴨走進顯微鏡，從一顆氧原子看懂 Mg²⁺ 如何催化 DNA 新鍵誕生。</p>
-      </div>
-      <div class="hero-meta">
-        <span class="version-tag">v2.0.1 · 全螢幕顯微鏡＋互動白話提示</span>
-      </div>
-    </header>
-
-    <nav id="nav" class="unit-nav" aria-label="教學單元"></nav>
-
-    <section id="panel" class="panel" aria-live="polite"></section>
-
-    <footer>
-      <details>
-        <summary>科學資料與閱讀來源（6 篇文獻與官方指南）</summary>
-        <p>本教材採經典雙金屬離子催化模型，分子位置、能量與濃度效果為教學示意，並非晶體結構、實測曲線或配方。不同聚合酶的質子轉移與第三金屬角色仍需依研究條件解讀。</p>
-        <p>
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3047511/" target="_blank" rel="noopener">Johnson, The kinetic and chemical mechanism of high-fidelity DNA polymerases</a>；
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3496073/" target="_blank" rel="noopener">Structures of dNTP Intermediate States During DNA Polymerase Active Site Assembly</a>；
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4629682/" target="_blank" rel="noopener">Mechanism of the nucleotidyl-transfer reaction in DNA polymerase revealed by time-resolved protein crystallography</a>；
-          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6319748/" target="_blank" rel="noopener">Catalytic mechanism of DNA polymerases—Two metal ions or three?</a>；
-          <a href="https://pubmed.ncbi.nlm.nih.gov/40436087/" target="_blank" rel="noopener">Magnesium chloride optimization in PCR, review and meta-analysis</a>；
-          <a href="https://www.neb.com/tools-and-resources/usage-guidelines/guidelines-for-pcr-optimization-with-taq-dna-polymerase" target="_blank" rel="noopener">NEB Taq PCR optimization</a>。
-        </p>
-      </details>
-      <div>qPCR 分子探索實驗室 · v2.0.1 · 單檔免登入、不蒐集個人資料。</div>
-    </footer>
-  </main>
+  <div id="app" class="theater"></div>
 
   <script>
     "use strict";
@@ -956,21 +793,22 @@
 
     const state = {
       page: 0,
-      deep: false,
-      hints: true,       // 直覺白話提示層
-      activeHint: null,  // 目前展開中的互動白話提示 ID（null = 全部收合）
-      fullscreen: false, // 顯微鏡全螢幕放大模式
-      fsDuckOpen: false, // 全螢幕內小波博士迷你字幕是否展開
-      view3d: false,     // 2.5D / 3D 切換（適用於單元 0~3）
+      duckOpen: true,      // 預設展開小波說話；按「◀ 收起」往左縮進小波大頭後
+      deep: false,         // 進階科學筆記展開
+      hints: true,         // 直覺白話提示（可點擊）
+      activeHint: null,    // 點到哪一顆白話提示（null = 講本關主線）
+      pickedInfo: null,    // 點到哪個角色／3D 原子
+      modal: null,         // "units" | "info" | null
+      view3d: false,       // 2.5D / 3D 切換（單元 0~3）
       step: 0,
-      role: 0,           // 0..5
-      metalFocus: 2,     // 單元 4：0=Mg A, 1=Mg B, 2=雙金屬合作
+      role: 0,
+      metalFocus: 2,
       mg: 1,
       dntp: 1,
       edta: 0,
       curve: 2,
       timer: null,
-      picked3d: null,    // 3D 點到的分子 id
+      picked3d: null,
       autoSpin: false,
       rotY: -0.35,
       rotX: 0.22,
@@ -980,12 +818,10 @@
     };
 
     /* ========================
-       1. 可愛粉紅小鴨立繪（5 種表情）
+       1. 可愛粉紅小波博士立繪（5 種表情）
        ======================== */
     function duckAvatarSVG(mood = "happy") {
-      let eyes = "";
-      let mouth = "";
-      let extra = "";
+      let eyes = "", mouth = "", extra = "";
       if (mood === "happy") {
         eyes = `<circle cx="33" cy="40" r="3.4" fill="#233748"/><circle cx="34.2" cy="38.8" r="1.2" fill="#fff"/>
                 <circle cx="51" cy="40" r="3.4" fill="#233748"/><circle cx="52.2" cy="38.8" r="1.2" fill="#fff"/>`;
@@ -1006,29 +842,22 @@
         mouth = `<ellipse cx="42" cy="48" rx="4.4" ry="3.8" fill="#ff9f43" stroke="#d9771c" stroke-width="1"/>`;
         extra = `<path d="M60 22 C63 26 63 31 60 31 C57 31 57 26 60 22 Z" fill="#63c5ff"/>`;
       } else {
-        // cheer
         eyes = `<path d="M29 41 Q33 36 37 41" fill="none" stroke="#233748" stroke-width="2.6" stroke-linecap="round"/>
                 <path d="M47 41 Q51 36 55 41" fill="none" stroke="#233748" stroke-width="2.6" stroke-linecap="round"/>`;
         mouth = `<path d="M35 45.5 Q42 53.5 49 45.5 Z" fill="#ff9f43" stroke="#d9771c" stroke-width="1"/>`;
         extra = `<circle cx="19" cy="24" r="3" fill="#ffd95a"/><circle cx="65" cy="23" r="2.6" fill="#5ce1b8"/>`;
       }
       return `
-        <svg viewBox="0 0 84 84" width="66" height="66" aria-hidden="true">
-          <!-- 小鴨身體與頭 -->
+        <svg viewBox="0 0 84 84" width="100%" height="100%" aria-hidden="true">
           <ellipse cx="42" cy="64" rx="22" ry="15" fill="#ffbdd6"/>
           <circle cx="42" cy="41" r="22" fill="#ffc7dc"/>
-          <!-- 頭頂呆毛 -->
           <path d="M39 20 Q41 11 46 15 Q43 17 44 21" fill="none" stroke="#ff8cb8" stroke-width="3.2" stroke-linecap="round"/>
-          <!-- 頭頂迷你護目鏡 -->
           <rect x="26" y="22" width="13" height="8" rx="4" fill="#d9f4ff" stroke="#538bb0" stroke-width="1.8"/>
           <rect x="45" y="22" width="13" height="8" rx="4" fill="#d9f4ff" stroke="#538bb0" stroke-width="1.8"/>
           <line x1="39" y1="26" x2="45" y2="26" stroke="#538bb0" stroke-width="1.8"/>
-          <!-- 腮紅 -->
           <ellipse cx="26.5" cy="45.5" rx="4.2" ry="2.4" fill="#ff84b2" opacity="0.55"/>
           <ellipse cx="57.5" cy="45.5" rx="4.2" ry="2.4" fill="#ff84b2" opacity="0.55"/>
-          ${eyes}
-          ${mouth}
-          <!-- 小翅膀 -->
+          ${eyes}${mouth}
           <ellipse cx="21" cy="60" rx="5.5" ry="9" transform="rotate(20 21 60)" fill="#ffa8ca"/>
           <ellipse cx="63" cy="60" rx="5.5" ry="9" transform="rotate(-20 63 60)" fill="#ffa8ca"/>
           ${extra}
@@ -1037,13 +866,11 @@
     }
 
     /* ========================
-       2. 角色與單元語錄資料（短句、可愛、科學嚴謹）
+       2. 角色資料 & 互動白話提示字典
        ======================== */
     const ROLES = [
       {
-        id: "dna",
-        name: "DNA 3′ 端",
-        mood: "happy",
+        id: "dna", name: "DNA 3′ 端", mood: "happy",
         lead: "看左邊那顆藍色五邊形糖！它就是正在延伸的 DNA 末端。",
         sub: "真正能往下接新零件的起點，就掛在五碳糖的 3′ 號角上。",
         takeaway: "3′ 端是 DNA 延長的唯一接點",
@@ -1053,9 +880,7 @@
         ]
       },
       {
-        id: "oh",
-        name: "3′-OH 羥基",
-        mood: "spark",
+        id: "oh", name: "3′-OH 羥基", mood: "spark",
         lead: "粉紅氧原子是今天的主角！它的孤對電子準備發動攻擊。",
         sub: "不過得先讓旁邊的小氫（H）經由質子轉移離開，氧才好出手喔。",
         takeaway: "氧提供電子成鍵，H 要先移開",
@@ -1065,9 +890,7 @@
         ]
       },
       {
-        id: "dntp",
-        name: "dNTP 受質",
-        mood: "happy",
+        id: "dntp", name: "dNTP 受質", mood: "happy",
         lead: "新來報到的 dNTP 帶著三顆黃色磷酸：α、β、γ！",
         sub: "等一下只有最靠近 5′ 糖的 Pα 會留下來，β 和 γ 會手牽手當 PPi 離場。",
         takeaway: "留 Pα 延長骨架，放走 PPi（β+γ）",
@@ -1077,9 +900,7 @@
         ]
       },
       {
-        id: "mga",
-        name: "Mg²⁺ A（催化）",
-        mood: "spark",
+        id: "mga", name: "Mg²⁺ A（催化）", mood: "spark",
         lead: "薄荷綠這顆是 Mg²⁺ A，負責靠近 3′-OH 幫忙『鬆開小氫』！",
         sub: "它拉住氧原子配位，讓 3′-OH 更容易交出質子，順便穩住 Pα 的位置。",
         takeaway: "Mg²⁺ A = 活化 3′-OH 的小幫手",
@@ -1089,9 +910,7 @@
         ]
       },
       {
-        id: "mgb",
-        name: "Mg²⁺ B（定位）",
-        mood: "happy",
+        id: "mgb", name: "Mg²⁺ B（定位）", mood: "happy",
         lead: "橘金色這顆是 Mg²⁺ B，像三爪夾一樣把 α、β、γ 磷酸扶得超穩！",
         sub: "三磷酸負電很多很會亂晃，Mg²⁺ B 幫忙中和電荷，最後還會送 PPi 離開。",
         takeaway: "Mg²⁺ B = 扶穩三磷酸＋護送 PPi",
@@ -1101,9 +920,7 @@
         ]
       },
       {
-        id: "pol",
-        name: "DNA 聚合酶",
-        mood: "curious",
+        id: "pol", name: "DNA 聚合酶", mood: "curious",
         lead: "外圈這整個微光口袋就是 DNA 聚合酶的活性中心！",
         sub: "它用保守的 Asp 殘基把兩顆鎂離子固定在剛剛好的位置，讓反應準確發生。",
         takeaway: "酵素口袋 = 精密對位工作台",
@@ -1114,51 +931,158 @@
       }
     ];
 
+    const HINT_DETAILS = {
+      "鬆開 H 的幫手": {
+        mood: "spark", title: "Mg²⁺ A 怎麼幫忙鬆開 H？",
+        body: "Mg²⁺ A 帶兩個正電，靠過來跟 3′-OH 的氧配位後，會把氧周圍的電子拉得更緊，讓 O–H 鍵變弱、H⁺ 比較容易移交給旁邊的接受基團。",
+        tip: "Mg²⁺ A 是路易斯酸，它幫忙鬆開、不直接抓 H⁺"
+      },
+      "扶穩三磷酸尾巴": {
+        mood: "happy", title: "為什麼三磷酸需要 Mg²⁺ B 扶著？",
+        body: "dNTP 的 α、β、γ 三個磷酸都帶負電，彼此排斥又容易晃動。Mg²⁺ B 像三爪夾一樣配位住它們，把 Pα 固定在剛剛好的攻擊角度。",
+        tip: "對準角度＋中和負電，進攻才不會打歪"
+      },
+      "從這裡往下接！": {
+        mood: "happy", title: "DNA 為什麼只能往 3′ 端延長？",
+        body: "去氧核糖的 3′ 號碳上掛著有反應能力的 3′-OH。新來的 dNTP 一定得接在這個氧原子上，所以 DNA 合成永遠是 5′ → 3′ 方向！",
+        tip: "3′-OH 就是下一個核苷酸的唯一接點"
+      },
+      "準備交出 H": {
+        mood: "curious", title: "3′-OH 出手前要先做什麼？",
+        body: "氧原子身上藏著孤對電子，但只要 H 還黏在旁邊，氧就不太敢進攻。等 Mg²⁺ A 配位協助質子轉移後，氧的攻擊力才會大開。",
+        tip: "先鬆開 H，氧才好對 Pα 發動親核攻擊"
+      },
+      "A：幫忙活化氧": {
+        mood: "spark", title: "左邊這位：Mg²⁺ A（催化端）",
+        body: "Mg²⁺ A 同時連著 3′-OH 氧原子與 Pα 的非橋接氧，一邊降低 3′-OH 的 pKa、一邊拉近兩邊距離準備成鍵。",
+        tip: "雙金屬分工：A 主攻活化 3′-OH"
+      },
+      "B：抓穩 α β γ": {
+        mood: "happy", title: "右邊這位：Mg²⁺ B（受質結合端）",
+        body: "Mg²⁺ B 抓住三磷酸鏈上的氧原子，把 dNTP 帶進活性口袋並穩住負電荷，反應後還會順手護送 PPi 離場。",
+        tip: "雙金屬分工：B 主攻定位 dNTP 與送走 PPi"
+      },
+      "電子對進攻 Pα！": {
+        mood: "spark", title: "這道粉紅彎箭頭是什麼意思？",
+        body: "彎箭頭代表「氧的孤對電子流向 Pα 建立新鍵」，同時 Pα 與 Oβ 之間的舊鍵同步斷裂。注意喔，是電子重新分布，不是整顆氧原子飛過去！",
+        tip: "成鍵與斷鍵同步耦合，形成高能量過渡態"
+      },
+      "穩住過渡態負電": {
+        mood: "spark", title: "過渡態為什麼需要雙鎂托住？",
+        body: "當新鍵剛要接上、舊鍵還沒全斷的一瞬間，Pα 周圍會累積大量負電。兩顆帶正電的 Mg²⁺ 剛好托住這些負電，讓反應能障大幅下降。",
+        tip: "穩住過渡態＝降低活化能門檻"
+      },
+      "鎂留在酵素不入鏈": {
+        mood: "cheer", title: "反應完，Mg²⁺ 去哪裡了？",
+        body: "兩顆鎂離子都不會被縫進 DNA 骨架裡！它們是稱職的催化幫手，留在活性中心或隨配體循環，準備幫忙接下一顆 dNTP。",
+        tip: "催化劑參與過程，但不會變成產物骨架"
+      },
+      "H 還緊緊黏在氧上": {
+        mood: "curious", title: "還沒有 Mg²⁺ A 配位時",
+        body: "此時 3′-OH 的 O–H 鍵很安穩，氧原子的親核反應性還偏低，還不是最適合出手的狀態。",
+        tip: "按「下一步」看 Mg²⁺ A 靠過來會發生什麼"
+      },
+      "拉住氧，讓 O–H 變鬆": {
+        mood: "spark", title: "Mg²⁺ A 配位的瞬間",
+        body: "正電的 Mg²⁺ A 吸引氧的電子密度，讓氧比較願意放開帶正電的 H⁺，等於幫 3′-OH 降低了去質子化的門檻（降低 pKa）。",
+        tip: "配位拉弱 O–H 鍵，準備把質子交出去"
+      },
+      "快要鬆開了！": {
+        mood: "spark", title: "O–H 鍵進入準備移交狀態",
+        body: "看到虛線了嗎？在 Mg²⁺ A 與活性口袋微環境的協助下，這顆 H 即將經由質子轉移離開氧原子。",
+        tip: "質子轉移路徑會依不同聚合酶而略有差異"
+      },
+      "質子移交給旁邊接受者": {
+        mood: "cheer", title: "H⁺ 跑去哪裡了？",
+        body: "質子會交給附近合適的質子接受者（例如水分子網或酵素胺基酸側鏈），絕對不會被同樣帶正電的 Mg²⁺ 抓走喔！",
+        tip: "同性相斥：Mg²⁺ 絕對不直接捕捉 H⁺"
+      },
+      "穩定過渡態＝門檻變低！": {
+        mood: "spark", title: "催化劑到底幫了什麼忙？",
+        body: "聚合酶與雙 Mg²⁺ 並沒有改變受質或產物的總能量，而是靠著穩住山頂最難熬的「過渡態」，把翻山越嶺的門檻（ΔG‡）壓低一大截！",
+        tip: "不加額外燃料，而是換一條好爬的山路"
+      },
+      "太多 Mg²⁺ 中和排斥，把錯配也硬壓黏住！": {
+        mood: "uhoh", title: "為什麼 Mg²⁺ 過高會長出非專一雜帶？",
+        body: "兩條 DNA 骨架都帶負電，原本靠靜電排斥把「沒配好」的錯配引子彈開。太多 Mg²⁺ 會把負電排斥屏蔽掉，連錯配也被硬黏住並開始擴增！",
+        tip: "Mg²⁺ 過高 → 專一性下降，易冒雜訊曲線"
+      },
+      "鎂不足：錯配彈開，但連正確催化也變慢": {
+        mood: "uhoh", title: "Mg²⁺ 偏低會怎樣？",
+        body: "雖然錯配引子不容易亂黏，但連聚合酶活性中心都缺雙鎂當幫手，延伸效率變低，PCR 產量可能大幅下降甚至起跳很晚。",
+        tip: "鎂不足 → 專一性高但催化受限"
+      },
+      "剛剛好的 Mg²⁺：正確穩穩接、錯配彈開！": {
+        mood: "cheer", title: "黃金平衡區長什麼樣？",
+        body: "適中濃度的 Mg²⁺ 剛好夠供應活性中心雙金屬催化，又不會過度屏蔽 DNA 負電排斥，讓正確引子穩定延長、錯配乖乖彈開。",
+        tip: "實驗配方最佳化就是在找這段甜蜜點"
+      },
+      "游離鎂快見底啦！": {
+        mood: "uhoh", title: "為什麼總鎂夠、反應卻還是跑不動？",
+        body: "dNTP 和 EDTA 都會結合 Mg²⁺。如果檢體殘留過多 EDTA 螯合劑，會把游離鎂牢牢鎖住，活性中心能用的有效鎂就見底啦！",
+        tip: "檢體純化沒把 EDTA 清乾淨，常害 qPCR 躺平"
+      },
+      "鬆開 H": {
+        mood: "spark", title: "Mg²⁺ A：幫忙鬆開 3′-OH 的 H",
+        body: "在 3D 空間裡轉轉看！Mg²⁺ A 正好配位在 3′-O 與 Pα 非橋接氧之間，讓 3′-OH 更容易把質子交給接受基團。",
+        tip: "拖曳 3D 模型任意角度看 Mg²⁺ A 的配位方向"
+      },
+      "扶穩三磷酸": {
+        mood: "happy", title: "Mg²⁺ B：立體托住 α、β、γ 三磷酸",
+        body: "轉一下 3D 模型會發現三磷酸其實不是平的！Mg²⁺ B 從上方配位住三個磷酸的氧，穩穩固定受質並準備送走 PPi。",
+        tip: "Mg²⁺ B 同時配位多個磷酸氧與 Asp 殘基"
+      },
+      "進攻點": {
+        mood: "spark", title: "3′-O 親核攻擊發起點",
+        body: "這裡就是 DNA 鏈的 3′ 端氧原子！它的孤對電子會沿著直線方向指向 Pα，形成新的磷酸二酯鍵。",
+        tip: "切換「下一步」看 3D 空間裡新鍵怎麼接上"
+      },
+      "新鍵接好了！": {
+        mood: "cheer", title: "3′-O 與 Pα 新鍵形成！",
+        body: "原本的 3′-O 跟新核苷酸的 Pα 接在一起了，DNA 鏈成功延長一格，而 Pβ 與 Pγ 組成 PPi 往外飄走！",
+        tip: "拉動旋轉看看兩顆 Mg²⁺ 依然留在口袋裡"
+      },
+      "留 Pα、放走 PPi": {
+        mood: "happy", title: "dNTP 三顆磷酸的命運",
+        body: "最靠近 dNTP 五碳糖的 Pα 會併入 DNA 新鏈；另外兩顆（Pβ、Pγ）則連同橋接氧一起變成焦磷酸 PPi 離開。",
+        tip: "PPi 離去有助於推動 DNA 合成方向"
+      },
+      "3′ 延長接點": {
+        mood: "happy", title: "DNA 末端五碳糖的 3′ 號碳",
+        body: "這個五邊形就是去氧核糖環！它的 3′ 位置連著 3′-OH，是整條新鏈繼續往下長的起點。",
+        tip: "找不到 3′-OH 就無法延長（如雙去氧 ddNTP）"
+      }
+    };
+
     /* ========================
-       3. 共用 SVG 2.5D 立體渲染工具
+       3. 共用 2.5D 立體 SVG 工具
        ======================== */
     function svgDefs() {
       return `
         <defs>
-          <!-- 2.5D 立體球體徑向漸層 -->
           <radialGradient id="g-o" cx="34%" cy="30%" r="68%">
-            <stop offset="0%" stop-color="#ffdce9"/>
-            <stop offset="45%" stop-color="#ff77a9"/>
-            <stop offset="100%" stop-color="#b52d63"/>
+            <stop offset="0%" stop-color="#ffdce9"/><stop offset="45%" stop-color="#ff77a9"/><stop offset="100%" stop-color="#b52d63"/>
           </radialGradient>
           <radialGradient id="g-p" cx="34%" cy="30%" r="68%">
-            <stop offset="0%" stop-color="#fff8c4"/>
-            <stop offset="48%" stop-color="#ffd24c"/>
-            <stop offset="100%" stop-color="#b8760b"/>
+            <stop offset="0%" stop-color="#fff8c4"/><stop offset="48%" stop-color="#ffd24c"/><stop offset="100%" stop-color="#b8760b"/>
           </radialGradient>
           <radialGradient id="g-h" cx="34%" cy="30%" r="68%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="55%" stop-color="#fff0a6"/>
-            <stop offset="100%" stop-color="#bfa342"/>
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#fff0a6"/><stop offset="100%" stop-color="#bfa342"/>
           </radialGradient>
           <radialGradient id="g-mga" cx="32%" cy="28%" r="70%">
-            <stop offset="0%" stop-color="#d8ffef"/>
-            <stop offset="45%" stop-color="#4fd8a6"/>
-            <stop offset="100%" stop-color="#147353"/>
+            <stop offset="0%" stop-color="#d8ffef"/><stop offset="45%" stop-color="#4fd8a6"/><stop offset="100%" stop-color="#147353"/>
           </radialGradient>
           <radialGradient id="g-mgb" cx="32%" cy="28%" r="70%">
-            <stop offset="0%" stop-color="#ffebd1"/>
-            <stop offset="48%" stop-color="#ffaa45"/>
-            <stop offset="100%" stop-color="#a85506"/>
+            <stop offset="0%" stop-color="#ffebd1"/><stop offset="48%" stop-color="#ffaa45"/><stop offset="100%" stop-color="#a85506"/>
           </radialGradient>
           <radialGradient id="g-dna" cx="30%" cy="28%" r="72%">
-            <stop offset="0%" stop-color="#b7e9ff"/>
-            <stop offset="55%" stop-color="#48a8e8"/>
-            <stop offset="100%" stop-color="#1c5c94"/>
+            <stop offset="0%" stop-color="#b7e9ff"/><stop offset="55%" stop-color="#48a8e8"/><stop offset="100%" stop-color="#1c5c94"/>
           </radialGradient>
           <radialGradient id="g-edta" cx="34%" cy="30%" r="68%">
-            <stop offset="0%" stop-color="#e9f2f7"/>
-            <stop offset="55%" stop-color="#9cb7c9"/>
-            <stop offset="100%" stop-color="#4b6475"/>
+            <stop offset="0%" stop-color="#e9f2f7"/><stop offset="55%" stop-color="#9cb7c9"/><stop offset="100%" stop-color="#4b6475"/>
           </radialGradient>
           <linearGradient id="g-pocket" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#224e68" stop-opacity="0.52"/>
-            <stop offset="100%" stop-color="#122e42" stop-opacity="0.72"/>
+            <stop offset="0%" stop-color="#224e68" stop-opacity="0.52"/><stop offset="100%" stop-color="#122e42" stop-opacity="0.72"/>
           </linearGradient>
           <filter id="glow-soft" x="-25%" y="-25%" width="150%" height="150%">
             <feGaussianBlur stdDeviation="3.2" result="blur"/>
@@ -1198,177 +1122,22 @@
           <line x1="${x1 - ox}" y1="${y1 - oy}" x2="${x2 - ox}" y2="${y2 - oy}" stroke="#8fb8d4" stroke-width="2.6" stroke-linecap="round"/>
         `;
       }
-      if (type === "coord-a") {
-        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#59e8b8" stroke-width="2" stroke-dasharray="5 4" opacity="0.88"/>`;
-      }
-      if (type === "coord-b") {
-        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffb75e" stroke-width="2" stroke-dasharray="5 4" opacity="0.88"/>`;
-      }
-      if (type === "breaking") {
-        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff9878" stroke-width="2.4" stroke-dasharray="4 4"/>`;
-      }
-      if (type === "newbond") {
-        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff72ab" stroke-width="5" stroke-linecap="round" filter="url(#glow-soft)"/>`;
-      }
+      if (type === "coord-a") return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#59e8b8" stroke-width="2" stroke-dasharray="5 4" opacity="0.88"/>`;
+      if (type === "coord-b") return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffb75e" stroke-width="2" stroke-dasharray="5 4" opacity="0.88"/>`;
+      if (type === "breaking") return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff9878" stroke-width="2.4" stroke-dasharray="4 4"/>`;
+      if (type === "newbond") return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff72ab" stroke-width="5" stroke-linecap="round" filter="url(#glow-soft)"/>`;
       return `
         <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4e7490" stroke-width="6" stroke-linecap="round"/>
         <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b6d9f0" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
       `;
     }
 
-    const HINT_DETAILS = {
-      "鬆開 H 的幫手": {
-        mood: "spark",
-        title: "Mg²⁺ A 怎麼幫忙鬆開 H？",
-        body: "Mg²⁺ A 帶兩個正電，靠過來跟 3′-OH 的氧配位後，會把氧周圍的電子拉得更緊，讓 O–H 鍵變弱、H⁺ 比較容易移交給旁邊的接受基團。",
-        tip: "Mg²⁺ A 是路易斯酸，它幫忙鬆開、不直接抓 H⁺"
-      },
-      "扶穩三磷酸尾巴": {
-        mood: "happy",
-        title: "為什麼三磷酸需要 Mg²⁺ B 扶著？",
-        body: "dNTP 的 α、β、γ 三個磷酸都帶負電，彼此排斥又容易晃動。Mg²⁺ B 像三爪夾一樣配位住它們，把 Pα 固定在剛剛好的攻擊角度。",
-        tip: "對準角度＋中和負電，進攻才不會打歪"
-      },
-      "從這裡往下接！": {
-        mood: "happy",
-        title: "DNA 為什麼只能往 3′ 端延長？",
-        body: "去氧核糖的 3′ 號碳上掛著有反應能力的 3′-OH。新來的 dNTP 一定得接在這個氧原子上，所以 DNA 合成永遠是 5′ → 3′ 方向！",
-        tip: "3′-OH 就是下一個核苷酸的唯一接點"
-      },
-      "準備交出 H": {
-        mood: "curious",
-        title: "3′-OH 出手前要先做什麼？",
-        body: "氧原子身上其實藏著孤對電子，但只要 H 還黏在旁邊，氧就不太敢進攻。等 Mg²⁺ A 配位協助質子轉移後，氧的攻擊力才會大開。",
-        tip: "先鬆開 H，氧才好對 Pα 發動親核攻擊"
-      },
-      "A：幫忙活化氧": {
-        mood: "spark",
-        title: "左邊這位：Mg²⁺ A（催化端）",
-        body: "Mg²⁺ A 同時連著 3′-OH 氧原子與 Pα 的非橋接氧，一邊降低 3′-OH 的 pKa、一邊拉近兩邊距離準備成鍵。",
-        tip: "雙金屬分工：A 主攻活化 3′-OH"
-      },
-      "B：抓穩 α β γ": {
-        mood: "happy",
-        title: "右邊這位：Mg²⁺ B（受質結合端）",
-        body: "Mg²⁺ B 抓住三磷酸鏈上的氧原子，把 dNTP 帶進活性口袋並穩住負電荷，反應後還會順手護送 PPi 離場。",
-        tip: "雙金屬分工：B 主攻定位 dNTP 與送走 PPi"
-      },
-      "電子對進攻 Pα！": {
-        mood: "spark",
-        title: "這道粉紅彎箭頭是什麼意思？",
-        body: "彎箭頭代表「氧的孤對電子流向 Pα 建立新鍵」，同時 Pα 與 Oβ 之間的舊鍵同步斷裂。注意喔，是電子重新分布，不是整顆氧原子飛過去！",
-        tip: "成鍵與斷鍵同步耦合，形成高能量過渡態"
-      },
-      "穩住過渡態負電": {
-        mood: "spark",
-        title: "過渡態為什麼需要雙鎂托住？",
-        body: "當新鍵剛要接上、舊鍵還沒全斷的一瞬間，Pα 周圍會累積大量負電。兩顆帶正電的 Mg²⁺ 剛好托住這些負電，讓反應能障大幅下降。",
-        tip: "穩住過渡態＝降低活化能門檻"
-      },
-      "鎂留在酵素不入鏈": {
-        mood: "cheer",
-        title: "反應完，Mg²⁺ 去哪裡了？",
-        body: "兩顆鎂離子都不會被縫進 DNA 骨架裡！它們是稱職的催化幫手，留在活性中心或隨配體循環，準備幫忙接下一顆 dNTP。",
-        tip: "催化劑參與過程，但不會變成產物骨架"
-      },
-      "H 還緊緊黏在氧上": {
-        mood: "curious",
-        title: "還沒有 Mg²⁺ A 配位時",
-        body: "此時 3′-OH 的 O–H 鍵很安穩，氧原子的親核反應性還偏低，還不是最適合出手的狀態。",
-        tip: "按「下一步」看 Mg²⁺ A 靠過來會發生什麼"
-      },
-      "拉住氧，讓 O–H 變鬆": {
-        mood: "spark",
-        title: "Mg²⁺ A 配位的瞬間",
-        body: "正電的 Mg²⁺ A 吸引氧的電子密度，讓氧比較願意放開帶正電的 H⁺，等於幫 3′-OH 降低了去質子化的門檻（降低 pKa）。",
-        tip: "配位拉弱 O–H 鍵，準備把質子交出去"
-      },
-      "快要鬆開了！": {
-        mood: "spark",
-        title: "O–H 鍵進入準備移交狀態",
-        body: "看到虛線了嗎？在 Mg²⁺ A 與活性口袋微環境的協助下，這顆 H 即將經由質子轉移離開氧原子。",
-        tip: "質子轉移路徑會依不同聚合酶而略有差異"
-      },
-      "質子移交給旁邊接受者": {
-        mood: "cheer",
-        title: "H⁺ 跑去哪裡了？",
-        body: "質子會交給附近合適的質子接受者（例如水分子網或酵素胺基酸側鏈），絕對不會被同樣帶正電的 Mg²⁺ 抓走喔！",
-        tip: "同性相斥：Mg²⁺ 絕對不直接捕捉 H⁺"
-      },
-      "穩定過渡態＝門檻變低！": {
-        mood: "spark",
-        title: "催化劑到底幫了什麼忙？",
-        body: "聚合酶與雙 Mg²⁺ 並沒有改變受質或產物的總能量，而是靠著穩住山頂最難熬的「過渡態」，把翻山越嶺的門檻（ΔG‡）壓低一大截！",
-        tip: "不加額外燃料，而是換一條好爬的山路"
-      },
-      "太多 Mg²⁺ 中和排斥，把錯配也硬壓黏住！": {
-        mood: "uhoh",
-        title: "為什麼 Mg²⁺ 過高會長出非專一雜帶？",
-        body: "兩條 DNA 骨架都帶負電，原本靠靜電排斥把「沒配好」的錯配引子彈開。太多 Mg²⁺ 會把負電排斥屏蔽掉，連錯配也被硬黏住並開始擴增！",
-        tip: "Mg²⁺ 過高 → 專一性下降，易冒雜訊曲線"
-      },
-      "鎂不足：錯配彈開，但連正確催化也變慢": {
-        mood: "uhoh",
-        title: "Mg²⁺ 偏低會怎樣？",
-        body: "雖然錯配引子不容易亂黏，但連聚合酶活性中心都缺雙鎂當幫手，延伸效率變低，PCR 產量可能大幅下降甚至起跳很晚。",
-        tip: "鎂不足 → 專一性高但催化受限"
-      },
-      "剛剛好的 Mg²⁺：正確穩穩接、錯配彈開！": {
-        mood: "cheer",
-        title: "黃金平衡區長什麼樣？",
-        body: "適中濃度的 Mg²⁺ 剛好夠供應活性中心雙金屬催化，又不會過度屏蔽 DNA 負電排斥，讓正確引子穩定延長、錯配乖乖彈開。",
-        tip: "實驗配方最佳化就是在找這段甜蜜點"
-      },
-      "游離鎂快見底啦！": {
-        mood: "uhoh",
-        title: "為什麼總鎂夠、反應卻還是跑不動？",
-        body: "dNTP 和 EDTA 都會結合 Mg²⁺。如果檢體殘留過多 EDTA 螯合劑，會把游離鎂牢牢鎖住，活性中心能用的有效鎂就見底啦！",
-        tip: "檢體純化沒把 EDTA 清乾淨，常害 qPCR 躺平"
-      },
-      "鬆開 H": {
-        mood: "spark",
-        title: "Mg²⁺ A：幫忙鬆開 3′-OH 的 H",
-        body: "在 3D 空間裡轉轉看！Mg²⁺ A 正好配位在 3′-O 與 Pα 非橋接氧之間，讓 3′-OH 更容易把質子交給接受基團。",
-        tip: "點 3D 模型任意角度看 Mg²⁺ A 的配位方向"
-      },
-      "扶穩三磷酸": {
-        mood: "happy",
-        title: "Mg²⁺ B：立體托住 α、β、γ 三磷酸",
-        body: "轉一下 3D 模型會發現三磷酸其實不是平的！Mg²⁺ B 從上方配位住三個磷酸的氧，穩穩固定受質並準備送走 PPi。",
-        tip: "Mg²⁺ B 同時配位多個磷酸氧與 Asp 殘基"
-      },
-      "進攻點": {
-        mood: "spark",
-        title: "3′-O 親核攻擊發起點",
-        body: "這裡就是 DNA 鏈的 3′ 端氧原子！它的孤對電子會沿著直線方向指向 Pα，形成新的磷酸二酯鍵。",
-        tip: "切換「下一步」看 3D 空間裡新鍵怎麼接上"
-      },
-      "新鍵接好了！": {
-        mood: "cheer",
-        title: "3′-O 與 Pα 新鍵形成！",
-        body: "原本的 3′-O 跟新核苷酸的 Pα 接在一起了，DNA 鏈成功延長一格，而 Pβ 與 Pγ 組成 PPi 往外飄走！",
-        tip: "拉動旋轉看看兩顆 Mg²⁺ 依然留在口袋裡"
-      },
-      "留 Pα、放走 PPi": {
-        mood: "happy",
-        title: "dNTP 三顆磷酸的命運",
-        body: "最靠近 dNTP 五碳糖的 Pα 會併入 DNA 新鏈；另外兩顆（Pβ、Pγ）則連同橋接氧一起變成焦磷酸 PPi 離開。",
-        tip: "PPi 離去有助於推動 DNA 合成方向"
-      },
-      "3′ 延長接點": {
-        mood: "happy",
-        title: "DNA 末端五碳糖的 3′ 號碳",
-        body: "這個五邊形就是去氧核糖環！它的 3′ 位置連著 3′-OH，是整條新鏈繼續往下長的起點。",
-        tip: "找不到 3′-OH 就無法延長（如雙去氧 ddNTP）"
-      }
-    };
-
     function hintTag(x, y, text, color = "#ffd966") {
       if (!state.hints) return "";
-      const isOpen = state.activeHint === text;
+      const isOpen = state.activeHint === text && state.duckOpen;
       const badgeText = text + (isOpen ? " −" : " +");
       const w = Math.max(72, text.length * 11 + 32);
-      const fill = isOpen ? "rgba(255, 106, 160, 0.28)" : "rgba(9, 24, 38, 0.9)";
+      const fill = isOpen ? "rgba(255, 106, 160, 0.34)" : "rgba(9, 24, 38, 0.9)";
       const stroke = isOpen ? "#ff92be" : color;
       return `
         <g class="hint-tag-btn" data-hint="${text}" role="button" tabindex="0" aria-label="展開或收合提示：${text}">
@@ -1378,35 +1147,13 @@
       `;
     }
 
-    function renderHintPopover() {
-      if (!state.hints || !state.activeHint) return "";
-      const info = HINT_DETAILS[state.activeHint];
-      if (!info) return "";
-      return `
-        <div class="hint-popover" role="region" aria-label="白話提示詳解">
-          <div class="hint-pop-duck">${duckAvatarSVG(info.mood || "spark")}</div>
-          <div class="hint-pop-body">
-            <div class="hint-pop-head">
-              <span class="hint-pop-title">💬 ${info.title}</span>
-              <button class="hint-pop-close" id="closeHintPop" type="button">收合 ✕</button>
-            </div>
-            <p class="hint-pop-text">${info.body}</p>
-            <span class="hint-pop-tip">✨ ${info.tip}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    /* 去氧核糖五邊形（2.5D 立體感，真實標出 O4'、3'、5'） */
     function pentoseSugar(cx, cy, labelMain, orientation = "left") {
-      // 五邊形頂點：頂O4', 右C1', 右下C2', 左下C3', 左C4'
       const pts = orientation === "left"
         ? `${cx},${cy - 28} ${cx + 28},${cy - 8} ${cx + 18},${cy + 24} ${cx - 18},${cy + 24} ${cx - 28},${cy - 8}`
         : `${cx},${cy - 24} ${cx + 25},${cy - 6} ${cx + 16},${cy + 22} ${cx - 16},${cy + 22} ${cx - 25},${cy - 6}`;
       return `
         <g filter="url(#sphere-shadow)">
           <polygon points="${pts}" fill="url(#g-dna)" stroke="#9edbff" stroke-width="2.2" stroke-linejoin="round"/>
-          <!-- 環上頂端小氧球 -->
           <circle cx="${cx}" cy="${orientation === "left" ? cy - 28 : cy - 24}" r="7" fill="url(#g-o)" stroke="#fff" stroke-width="0.9"/>
           <text x="${cx}" y="${(orientation === "left" ? cy - 28 : cy - 24) + 3}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">O</text>
           <text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${labelMain}</text>
@@ -1434,18 +1181,15 @@
     }
 
     /* ========================
-       4. 主分子場景 2.5D（供單元 0, 2, 3）
+       4. 各單元 2.5D SVG 場景
        ======================== */
     function renderMolecular25D(step, mode = "attack") {
-      // mode: "roles" (Unit 1), "attack" (Unit 3), "metals" (Unit 4)
       const isRoleMode = mode === "roles";
       const isMetalMode = mode === "metals";
       const focusRoleId = isRoleMode ? ROLES[state.role].id : null;
 
       const cls = id => {
-        if (isRoleMode) {
-          return `pickable ${focusRoleId === id ? "focused" : "dimmed"}`;
-        }
+        if (isRoleMode) return `pickable ${focusRoleId === id ? "focused" : "dimmed"}`;
         if (isMetalMode) {
           if (state.metalFocus === 0 && (id === "mgb" || id === "ppi")) return "dimmed";
           if (state.metalFocus === 1 && (id === "mga" || id === "oh")) return "dimmed";
@@ -1454,39 +1198,25 @@
       };
 
       const ppiShift = step === 2 ? "translate(16, -24)" : "translate(0, 0)";
-      const dnaLinkColor = step === 2 ? "newbond" : null;
-
-      let out = "";
-
-      // 酵素活性口袋（有機弧形＋Asp 殘基錨點）
-      out += `
+      let out = `
         <g class="${cls("pol")}" data-pick="pol">
           <path d="M 38 72 C 42 22, 160 14, 280 18 C 405 22, 522 26, 526 95 C 530 170, 524 274, 494 314 C 460 338, 128 338, 62 312 C 26 296, 30 142, 38 72 Z"
                 fill="url(#g-pocket)" stroke="#4c8c9c" stroke-width="1.6" stroke-dasharray="6 5"/>
           <text x="280" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8ccae0">DNA 聚合酶活性口袋（含保守 Asp 殘基錨定雙 Mg²⁺）</text>
-          <!-- Asp 殘基錨點 -->
           <rect x="240" y="45" width="80" height="20" rx="10" fill="rgba(18,46,66,0.92)" stroke="#62a8c2" stroke-width="1.2"/>
           <text x="280" y="59" text-anchor="middle" font-size="10.5" font-weight="700" fill="#bce6f7">Asp 羧基配位</text>
           <line x1="252" y1="65" x2="215" y2="82" stroke="#62a8c2" stroke-width="1.5" stroke-dasharray="3 3"/>
           <line x1="308" y1="65" x2="352" y2="78" stroke="#62a8c2" stroke-width="1.5" stroke-dasharray="3 3"/>
         </g>
-      `;
 
-      // DNA 3' 端五碳糖＋鹼基示意
-      out += `
         <g class="${cls("dna")}" data-pick="dna">
-          <!-- 上游骨架延續線 -->
           <path d="M 14 146 L 44 166" stroke="#53a4dc" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
-          <!-- 鹼基小六邊形（向上連 C1'） -->
           <polygon points="104,132 122,124 134,136 128,154 108,154" fill="#2c7ab8" stroke="#8ed6ff" stroke-width="1.4"/>
           <text x="119" y="144" text-anchor="middle" font-size="9.5" font-weight="800" fill="#e6f7ff">鹼基</text>
           ${pentoseSugar(76, 174, "去氧核糖", "left")}
           ${bond3D(94, 198, 136, 185, "single")}
         </g>
-      `;
 
-      // 3'-OH 氧原子與氫原子
-      out += `
         <g class="${cls("oh")}" data-pick="oh">
           ${sphere(152, 182, 16, "O", "g-o", "#fff", 14)}
           ${step === 0 ? `
@@ -1495,44 +1225,28 @@
             <text x="152" y="264" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffb8d1">3′-OH</text>
           ` : ""}
           ${step === 1 ? `
-            <!-- 孤對電子亮點 -->
             <circle cx="172" cy="176" r="3" fill="#ff74ad" filter="url(#glow-soft)"/>
             <circle cx="172" cy="186" r="3" fill="#ff74ad" filter="url(#glow-soft)"/>
             <text x="122" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd98a">H⁺ 轉移至接受基團</text>
           ` : ""}
-          ${state.deep && step !== 2 ? `
-            <circle cx="171" cy="177" r="2.4" fill="#ffd4e7"/>
-            <circle cx="171" cy="185" r="2.4" fill="#ffd4e7"/>
-          ` : ""}
+          ${state.deep && step !== 2 ? `<circle cx="171" cy="177" r="2.4" fill="#ffd4e7"/><circle cx="171" cy="185" r="2.4" fill="#ffd4e7"/>` : ""}
         </g>
-      `;
 
-      // 新 incoming dNTP（五碳糖 + Pα + 橋氧）
-      out += `
         <g class="${cls("dntp")}" data-pick="dntp">
-          <!-- 5' 碳與進來的去氧核糖（在 Pα 下方） -->
           <polygon points="298,274 316,266 328,278 322,296 302,296" fill="#2c7ab8" stroke="#8ed6ff" stroke-width="1.4"/>
           <text x="313" y="286" text-anchor="middle" font-size="9" font-weight="800" fill="#e6f7ff">鹼基</text>
           ${pentoseSugar(272, 290, "dNTP 糖", "right")}
           ${bond3D(258, 272, 258, 248, "single")}
           ${sphere(258, 238, 11, "O", "g-o", "#fff", 10)}
           ${bond3D(258, 227, 258, 200, "single")}
-          <!-- Pα 及其頂氧 -->
           ${bond3D(258, 164, 258, 138, "double")}
           ${sphere(258, 182, 19, "Pα", "g-p", "#152b3b", 13.5)}
           ${sphere(258, 128, 11.5, "O", "g-o", "#fff", 11)}
-          ${state.deep && step !== 2
-            ? `<text x="278" y="131" font-size="11.5" font-weight="800" fill="#ffb8d1">δ−</text>
-               <text x="233" y="167" font-size="11.5" font-weight="800" fill="#ffe98a">δ⁺</text>`
-            : ""}
-          <!-- α-β 橋接鍵（步驟 0 實鍵、步驟 1 斷裂中、步驟 2 已斷） -->
+          ${state.deep && step !== 2 ? `<text x="278" y="131" font-size="11.5" font-weight="800" fill="#ffb8d1">δ−</text><text x="233" y="167" font-size="11.5" font-weight="800" fill="#ffe98a">δ⁺</text>` : ""}
           ${step === 0 ? bond3D(277, 182, 312, 182, "single") : ""}
           ${step === 1 ? bond3D(277, 182, 312, 182, "breaking") : ""}
         </g>
-      `;
 
-      // PPi（Oβ + Pβ + O + Pγ）— 步驟 2 優雅往右上飄離
-      out += `
         <g class="${cls("dntp")}" data-pick="dntp" transform="${ppiShift}" style="transition: transform 0.6s ease;">
           ${sphere(323, 182, 11.5, "O", "g-o", "#fff", 10.5)}
           ${bond3D(335, 182, 355, 182, "single")}
@@ -1541,45 +1255,28 @@
           ${sphere(423, 182, 11.5, "O", "g-o", "#fff", 10.5)}
           ${bond3D(435, 182, 455, 182, "single")}
           ${phosphateGroup25D(473, 182, "γ")}
-          ${step === 2
-            ? `<rect x="356" y="252" width="132" height="24" rx="12" fill="rgba(255,170,69,0.22)" stroke="#ffb75e"/>
-               <text x="422" y="268" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffd499">${state.hints ? "PPi 焦磷酸掰掰 →" : "PPi 焦磷酸離去 →"}</text>`
-            : ""}
+          ${step === 2 ? `<rect x="356" y="252" width="132" height="24" rx="12" fill="rgba(255,170,69,0.22)" stroke="#ffb75e"/><text x="422" y="268" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffd499">${state.hints ? "PPi 焦磷酸掰掰 →" : "PPi 焦磷酸離去 →"}</text>` : ""}
         </g>
-      `;
 
-      // Mg²⁺ A（永遠留在活性中心，步驟 2 改弱連線顯示不成為骨架）
-      out += `
         <g class="${cls("mga")}" data-pick="mga">
-          ${step !== 2
-            ? `${bond3D(196, 108, 158, 168, "coord-a")}
-               ${bond3D(214, 106, 249, 125, "coord-a")}`
-            : `${bond3D(206, 108, 248, 124, "coord-a")}`}
+          ${step !== 2 ? `${bond3D(196, 108, 158, 168, "coord-a")}${bond3D(214, 106, 249, 125, "coord-a")}` : `${bond3D(206, 108, 248, 124, "coord-a")}`}
           ${sphere(200, 90, 23, "Mg²⁺ A", "g-mga", "#152b3b", 11.5)}
         </g>
-      `;
 
-      // Mg²⁺ B（永遠留在活性中心，步驟 2 護送 PPi）
-      out += `
         <g class="${cls("mgb")}" data-pick="mgb">
-          ${step !== 2
-            ? `${bond3D(348, 92, 269, 124, "coord-b")}
-               ${bond3D(369, 106, 373, 132, "coord-b")}
-               ${bond3D(388, 96, 464, 132, "coord-b")}`
-            : `${bond3D(382, 95, 405, 108, "coord-b")}`}
+          ${step !== 2 ? `${bond3D(348, 92, 269, 124, "coord-b")}${bond3D(369, 106, 373, 132, "coord-b")}${bond3D(388, 96, 464, 132, "coord-b")}` : `${bond3D(382, 95, 405, 108, "coord-b")}`}
           ${sphere(368, 84, 23, "Mg²⁺ B", "g-mgb", "#152b3b", 11.5)}
         </g>
       `;
 
-      // 電子彎箭頭 / 新鍵生成
       if (step === 1) {
         out += `
           <path d="M 176 176 Q 212 146 242 174" fill="none" stroke="#ff73ad" stroke-width="3" marker-end="url(#arrow-pink)" filter="url(#glow-soft)"/>
           <path d="M 294 176 Q 305 154 321 168" fill="none" stroke="#ff73ad" stroke-width="2.6" marker-end="url(#arrow-pink)"/>
-          <text x="210" y="213" text-anchor="middle" font-size="12" font-weight="800" fill="#ff9cc5">成鍵與斷鍵同步耦合</text>
+          <text x="210" y="208" text-anchor="middle" font-size="12" font-weight="800" fill="#ff9cc5">成鍵與斷鍵同步耦合</text>
         `;
       }
-      if (step === 2 && dnaLinkColor) {
+      if (step === 2) {
         out += `
           ${bond3D(168, 182, 239, 182, "newbond")}
           <rect x="167" y="148" width="76" height="22" rx="11" fill="rgba(255,114,171,0.22)" stroke="#ff82b6"/>
@@ -1587,54 +1284,41 @@
         `;
       }
 
-      // 直覺白話提示層（避開中間 Asp 羧基配位標籤）
       if (state.hints) {
         if (isRoleMode) {
-          out += hintTag(118, 80, "鬆開 H 的幫手", "#6bf0c2");
-          out += hintTag(452, 74, "扶穩三磷酸尾巴", "#ffc97a");
+          out += hintTag(114, 80, "鬆開 H 的幫手", "#6bf0c2");
+          out += hintTag(456, 74, "扶穩三磷酸尾巴", "#ffc97a");
           out += hintTag(152, 286, "從這裡往下接！", "#ff9cc5");
         } else if (step === 0) {
           out += hintTag(152, 286, "準備交出 H", "#ff9cc5");
-          out += hintTag(116, 80, "A：幫忙活化氧", "#6bf0c2");
-          out += hintTag(454, 74, "B：抓穩 α β γ", "#ffc97a");
+          out += hintTag(112, 80, "A：幫忙活化氧", "#6bf0c2");
+          out += hintTag(456, 74, "B：抓穩 α β γ", "#ffc97a");
         } else if (step === 1) {
-          out += hintTag(206, 138, "電子對進攻 Pα！", "#ff9cc5");
-          out += hintTag(452, 74, "穩住過渡態負電", "#ffc97a");
+          out += hintTag(206, 136, "電子對進攻 Pα！", "#ff9cc5");
+          out += hintTag(456, 74, "穩住過渡態負電", "#ffc97a");
         } else if (step === 2) {
-          out += hintTag(110, 82, "鎂留在酵素不入鏈", "#6bf0c2");
+          out += hintTag(108, 82, "鎂留在酵素不入鏈", "#6bf0c2");
         }
       }
-
       return `<svg viewBox="0 0 560 350" role="img" aria-label="DNA 聚合酶活性中心雙金屬催化 2.5D 分子示意圖">${svgDefs()}${out}</svg>`;
     }
 
-    /* ========================
-       5. 單元 2：活化 3'-OH 專屬 2.5D 舞台
-       ======================== */
     function renderActivation25D(step) {
       let out = `
         <path d="M 34 62 C 42 22, 514 22, 524 66 C 534 140, 526 276, 496 312 C 460 338, 96 338, 56 312 C 26 286, 26 120, 34 62 Z"
               fill="url(#g-pocket)" stroke="#4c8c9c" stroke-width="1.5" stroke-dasharray="6 5"/>
         <text x="280" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8ccae0">放大觀察：DNA 末端 3′-OH 如何被 Mg²⁺ A 活化</text>
-      `;
-
-      // 五邊形去氧核糖
-      out += `
         <polygon points="122,126 142,118 156,132 148,152 126,152" fill="#2c7ab8" stroke="#8ed6ff" stroke-width="1.4"/>
         <text x="139" y="140" text-anchor="middle" font-size="10" font-weight="800" fill="#e6f7ff">鹼基</text>
         ${pentoseSugar(94, 174, "去氧核糖", "left")}
         ${bond3D(112, 194, 198, 176, "single")}
+        ${sphere(220, 174, 22, "O", "g-o", "#fff", 16)}
       `;
 
-      // 氧原子
-      out += sphere(220, 174, 22, "O", "g-o", "#fff", 16);
-
-      // 步驟 0, 1：O-H 相連；步驟 2：H+ 轉移到質子接受者
       if (step < 2) {
         out += bond3D(242, 174, 286, 174, step === 1 ? "breaking" : "single");
         out += sphere(300, 174, 15, "H", "g-h", "#152b3b", 13.5);
       } else {
-        // 質子接受基團（酵素側鏈 / 水分子示意）
         out += `
           <rect x="378" y="136" width="128" height="76" rx="18" fill="rgba(79,216,166,0.14)" stroke="#5ce6b8" stroke-width="1.6" stroke-dasharray="5 4"/>
           <text x="442" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9cf3d4">質子接受者（示意）</text>
@@ -1645,237 +1329,162 @@
         `;
       }
 
-      // Mg²⁺ A 進場配位
       if (step > 0) {
-        out += bond3D(220, 108, 220, 152, "coord-a");
-        out += sphere(220, 82, 28, "Mg²⁺ A", "g-mga", "#152b3b", 13);
+        out += bond3D(220, 108, 220, 152, "coord-a") + sphere(220, 82, 28, "Mg²⁺ A", "g-mga", "#152b3b", 13);
       } else {
-        out += `
-          <g opacity="0.42">
-            ${sphere(220, 82, 26, "Mg²⁺ A", "g-mga", "#152b3b", 12)}
-            <text x="220" y="122" text-anchor="middle" font-size="11" fill="#9adbc4">還沒靠過來配位</text>
-          </g>
-        `;
+        out += `<g opacity="0.42">${sphere(220, 82, 26, "Mg²⁺ A", "g-mga", "#152b3b", 12)}<text x="220" y="122" text-anchor="middle" font-size="11" fill="#9adbc4">還沒靠過來配位</text></g>`;
       }
 
-      // 孤對電子（細節模式或步驟 2 發光）
       if (state.deep || step === 2) {
-        out += `
-          <circle cx="212" cy="204" r="3.6" fill="#ff73ad" filter="url(#glow-soft)"/>
-          <circle cx="226" cy="204" r="3.6" fill="#ff73ad" filter="url(#glow-soft)"/>
-          <text x="220" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffb8d1">孤對電子準備出擊</text>
-        `;
+        out += `<circle cx="212" cy="204" r="3.6" fill="#ff73ad" filter="url(#glow-soft)"/><circle cx="226" cy="204" r="3.6" fill="#ff73ad" filter="url(#glow-soft)"/><text x="220" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffb8d1">孤對電子準備出擊</text>`;
       }
 
-      // 科學關鍵提醒牌
-      out += `
-        <rect x="150" y="274" width="260" height="30" rx="15" fill="rgba(11,27,43,0.88)" stroke="#4e89a8"/>
-        <text x="280" y="294" text-anchor="middle" font-size="12.5" font-weight="800" fill="#bfe8ff">關鍵：Mg²⁺ 帶正電，不會直接抓走 H⁺！</text>
-      `;
+      out += `<rect x="150" y="274" width="260" height="30" rx="15" fill="rgba(11,27,43,0.88)" stroke="#4e89a8"/><text x="280" y="294" text-anchor="middle" font-size="12.5" font-weight="800" fill="#bfe8ff">關鍵：Mg²⁺ 帶正電，不會直接抓走 H⁺！</text>`;
 
       if (state.hints) {
         if (step === 0) out += hintTag(300, 212, "H 還緊緊黏在氧上", "#ffd966");
         if (step === 1) {
-          out += hintTag(322, 82, "拉住氧，讓 O–H 變鬆", "#6bf0c2");
+          out += hintTag(340, 82, "拉住氧，讓 O–H 變鬆", "#6bf0c2");
           out += hintTag(300, 212, "快要鬆開了！", "#ffd966");
         }
-        if (step === 2) out += hintTag(340, 108, "質子移交給旁邊接受者", "#ff9cc5");
+        if (step === 2) out += hintTag(346, 106, "質子移交給旁邊接受者", "#ff9cc5");
       }
-
-      return `<svg viewBox="0 0 560 350" role="img" aria-label="Mg²⁺ A 活化 3′-OH 與質子轉移 2.5D 示意圖">${svgDefs()}${out}</svg>`;
+      return `<svg viewBox="0 0 560 350" role="img" aria-label="Mg²⁺ A 活化 3′-OH 與質子轉移示意圖">${svgDefs()}${out}</svg>`;
     }
 
-    /* ========================
-       6. 單元 5：活化能曲線（微光版）
-       ======================== */
     function renderEnergySVG() {
-      const showHigh = state.curve !== 1;
-      const showLow = state.curve !== 0;
+      const showHigh = state.curve !== 1, showLow = state.curve !== 0;
       let out = `
-        <!-- 座標軸 -->
         <line x1="68" y1="36" x2="68" y2="282" stroke="#7fb2cf" stroke-width="2.4" stroke-linecap="round"/>
         <line x1="68" y1="282" x2="522" y2="282" stroke="#7fb2cf" stroke-width="2.4" stroke-linecap="round"/>
         <text x="295" y="314" text-anchor="middle" font-size="13" font-weight="700" fill="#b7daf0">反應進程 →</text>
         <text x="26" y="160" text-anchor="middle" transform="rotate(-90 26 160)" font-size="13" font-weight="700" fill="#b7daf0">自由能（示意）</text>
-        <!-- 受質與產物水平參考線 -->
         <line x1="68" y1="226" x2="510" y2="226" stroke="#39627e" stroke-dasharray="4 5"/>
       `;
-
       if (showHigh) {
-        out += `
-          <path d="M 74 226 C 156 226 176 58 286 58 C 396 58 416 254 510 254" fill="none" stroke="#ff6fa8" stroke-width="4.2" filter="url(#glow-soft)"/>
-          <circle cx="286" cy="58" r="6" fill="#ff6fa8"/>
-          <text x="286" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffb3d1">較高能障（過渡態較不穩定）</text>
-        `;
+        out += `<path d="M 74 226 C 156 226 176 58 286 58 C 396 58 416 254 510 254" fill="none" stroke="#ff6fa8" stroke-width="4.2" filter="url(#glow-soft)"/>
+                <circle cx="286" cy="58" r="6" fill="#ff6fa8"/>
+                <text x="286" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffb3d1">較高能障（過渡態較不穩定）</text>`;
       }
-
       if (showLow) {
-        out += `
-          <path d="M 74 226 C 156 226 184 144 286 144 C 388 144 416 254 510 254" fill="none" stroke="#4fe3b3" stroke-width="4.2" filter="url(#glow-soft)"/>
-          <circle cx="286" cy="144" r="6" fill="#4fe3b3"/>
-          <text x="286" y="130" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9cf5d6">較低能障（聚合酶＋雙 Mg²⁺ 穩定過渡態）</text>
-        `;
+        out += `<path d="M 74 226 C 156 226 184 144 286 144 C 388 144 416 254 510 254" fill="none" stroke="#4fe3b3" stroke-width="4.2" filter="url(#glow-soft)"/>
+                <circle cx="286" cy="144" r="6" fill="#4fe3b3"/>
+                <text x="286" y="130" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9cf5d6">較低能障（聚合酶＋雙 Mg²⁺ 穩定過渡態）</text>`;
       }
-
       if (showHigh && showLow) {
-        out += `
-          <line x1="286" y1="68" x2="286" y2="132" stroke="#ffd966" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#arrow-mint)"/>
-          ${hintTag(378, 96, "穩定過渡態＝門檻變低！", "#ffd966")}
-        `;
+        out += `<line x1="286" y1="68" x2="286" y2="132" stroke="#ffd966" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#arrow-mint)"/>
+                ${hintTag(396, 96, "穩定過渡態＝門檻變低！", "#ffd966")}`;
       }
-
       out += `
         <rect x="78" y="236" width="96" height="24" rx="12" fill="rgba(72,168,232,0.2)" stroke="#5bb4ee"/>
         <text x="126" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#bfe6ff">受質（起點）</text>
         <rect x="414" y="218" width="96" height="24" rx="12" fill="rgba(79,227,179,0.2)" stroke="#4fe3b3"/>
         <text x="462" y="234" text-anchor="middle" font-size="12" font-weight="700" fill="#b4f7e0">產物（終點）</text>
       `;
-
       return `<svg viewBox="0 0 560 335" role="img" aria-label="催化降低活化自由能門檻概念圖">${svgDefs()}${out}</svg>`;
     }
 
-    /* ========================
-       7. 單元 6：引子錯配因果圖（5'→3' 鹼基＋高鎂壓平錯配）＋ qPCR 曲線
-       ======================== */
-    function renderPrimerAndCurve() {
+    function renderPrimerAndCurveDual() {
       const mg = state.mg;
       const tplBases = ["C", "G", "T", "A", "C", "G", "T"];
       const prmOk    = ["G", "C", "A", "T", "G", "C", "A"];
-      const prmMis   = ["G", "C", "A", "T", "G", "T", "A"]; // 第 6 位錯配 G vs T
+      const prmMis   = ["G", "C", "A", "T", "G", "T", "A"];
+      let top = `<text x="280" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#9ed8f2">觀察下方錯配引子：Mg²⁺ 太多為何長雜帶？</text>`;
 
-      let top = `
-        <text x="280" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#9ed8f2">為什麼 Mg²⁺ 太多反而會長出雜帶？（觀察下方錯配引子）</text>
-      `;
-
-      // 第一組：正確匹配
-      const y1 = 68;
-      top += `<text x="24" y="${y1 + 5}" font-size="11.5" font-weight="800" fill="#7be8c2">正確匹配</text>`;
+      const y1 = 72;
+      top += `<text x="22" y="${y1 + 5}" font-size="11.5" font-weight="800" fill="#7be8c2">正確匹配</text>`;
       top += `<text x="92" y="${y1 - 20}" font-size="10.5" fill="#92c2de">3′ 模板 5′</text>`;
       top += `<line x1="100" y1="${y1}" x2="490" y2="${y1}" stroke="#48a8e8" stroke-width="5" stroke-linecap="round"/>`;
       top += `<line x1="100" y1="${y1 + 48}" x2="490" y2="${y1 + 48}" stroke="#39c996" stroke-width="5" stroke-linecap="round"/>`;
       for (let i = 0; i < 7; i++) {
         const x = 118 + i * 58;
         top += `<line x1="${x}" y1="${y1 + 14}" x2="${x}" y2="${y1 + 34}" stroke="#87d8ff" stroke-width="2" stroke-dasharray="3 3"/>`;
-        top += sphere(x, y1, 14, tplBases[i], "g-dna", "#fff", 12);
-        top += sphere(x, y1 + 48, 14, prmOk[i], "g-mga", "#152b3b", 12);
+        top += sphere(x, y1, 14, tplBases[i], "g-dna", "#fff", 12) + sphere(x, y1 + 48, 14, prmOk[i], "g-mga", "#152b3b", 12);
       }
       top += `<text x="518" y="${y1 + 52}" font-size="11" font-weight="800" fill="#9cf5d6">3′</text>`;
 
-      // 第二組：含錯配（低/中鎂時尾端翹起來！高鎂時 Mg²⁺ 跑來屏蔽負電硬壓平！）
-      const y2 = 192;
-      top += `<text x="24" y="${y2 + 5}" font-size="11.5" font-weight="800" fill="#ffb3cf">不完全匹配</text>`;
+      const y2 = 194;
+      top += `<text x="22" y="${y2 + 5}" font-size="11.5" font-weight="800" fill="#ffb3cf">不完全匹配</text>`;
       top += `<line x1="100" y1="${y2}" x2="490" y2="${y2}" stroke="#48a8e8" stroke-width="5" stroke-linecap="round"/>`;
-
-      const lift5 = mg === 2 ? 4 : (mg === 1 ? 18 : 26); // 錯配位翹起高度
-      const lift6 = mg === 2 ? 4 : (mg === 1 ? 26 : 36); // 3' 末端翹起高度
-
-      // 畫引子彎曲骨架
+      const lift5 = mg === 2 ? 4 : (mg === 1 ? 18 : 26);
+      const lift6 = mg === 2 ? 4 : (mg === 1 ? 26 : 36);
       const prmY = i => (i < 5 ? y2 + 48 : (i === 5 ? y2 + 48 + lift5 : y2 + 48 + lift6));
       let dPath = `M 100 ${y2 + 48}`;
       for (let i = 0; i < 7; i++) dPath += ` L ${118 + i * 58} ${prmY(i)}`;
       top += `<path d="${dPath}" fill="none" stroke="${mg === 2 ? "#ff9257" : "#39c996"}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
 
       for (let i = 0; i < 7; i++) {
-        const x = 118 + i * 58;
-        const py = prmY(i);
-        const isMis = i === 5;
-        if (!isMis && (i < 5 || mg === 2)) {
-          top += `<line x1="${x}" y1="${y2 + 14}" x2="${x}" y2="${py - 14}" stroke="#87d8ff" stroke-width="2" stroke-dasharray="3 3"/>`;
-        } else if (isMis && mg === 2) {
-          top += `<line x1="${x}" y1="${y2 + 14}" x2="${x}" y2="${py - 14}" stroke="#ff95b8" stroke-width="2" stroke-dasharray="3 3"/>`;
-        }
-        top += sphere(x, y2, 14, tplBases[i], "g-dna", "#fff", 12);
-        top += sphere(x, py, 14, prmMis[i], isMis ? "g-o" : "g-mga", isMis ? "#fff" : "#152b3b", 12);
+        const x = 118 + i * 58, py = prmY(i), isMis = i === 5;
+        if (!isMis && (i < 5 || mg === 2)) top += `<line x1="${x}" y1="${y2 + 14}" x2="${x}" y2="${py - 14}" stroke="#87d8ff" stroke-width="2" stroke-dasharray="3 3"/>`;
+        else if (isMis && mg === 2) top += `<line x1="${x}" y1="${y2 + 14}" x2="${x}" y2="${py - 14}" stroke="#ff95b8" stroke-width="2" stroke-dasharray="3 3"/>`;
+        top += sphere(x, y2, 14, tplBases[i], "g-dna", "#fff", 12) + sphere(x, py, 14, prmMis[i], isMis ? "g-o" : "g-mga", isMis ? "#fff" : "#152b3b", 12);
       }
-
-      // 高鎂時畫出「跑來屏蔽負電排斥」的 Mg²⁺ 小球
       if (mg === 2) {
-        [[378, y2 + 24], [438, y2 + 24], [492, y2 + 28]].forEach(([mx, my]) => {
-          top += sphere(mx, my, 10.5, "Mg", "g-mgb", "#152b3b", 8.5);
-        });
-        top += hintTag(415, y2 + 96, "太多 Mg²⁺ 中和排斥，把錯配也硬壓黏住！", "#ffb75e");
+        [[378, y2 + 24], [438, y2 + 24], [492, y2 + 28]].forEach(([mx, my]) => { top += sphere(mx, my, 10.5, "Mg", "g-mgb", "#152b3b", 8.5); });
+        top += hintTag(330, y2 + 102, "太多 Mg²⁺ 中和排斥，把錯配也硬壓黏住！", "#ffb75e");
       } else if (mg === 0) {
-        top += hintTag(418, y2 + 106, "鎂不足：錯配彈開，但連正確催化也變慢", "#8ed6ff");
+        top += hintTag(330, y2 + 108, "鎂不足：錯配彈開，但連正確催化也變慢", "#8ed6ff");
       } else {
-        top += hintTag(418, y2 + 102, "剛剛好的 Mg²⁺：正確穩穩接、錯配彈開！", "#6bf0c2");
+        top += hintTag(330, y2 + 104, "剛剛好的 Mg²⁺：正確穩穩接、錯配彈開！", "#6bf0c2");
       }
 
-      // 下方 qPCR 定性曲線（微光版）
       const curvePaths = [
-        "M 62 178 C 175 178 242 176 296 156 S 388 68 510 60",
-        "M 62 178 C 118 178 164 175 212 142 S 282 40 510 38",
-        "M 62 178 C 128 178 186 175 230 138 S 308 52 510 50"
+        "M 62 212 C 175 212 242 208 296 184 S 388 76 510 68",
+        "M 62 212 C 118 212 164 206 212 164 S 282 48 510 46",
+        "M 62 212 C 128 212 186 206 230 158 S 308 60 510 58"
       ];
       const curveSvg = `
-        <svg viewBox="0 0 560 236" role="img" aria-label="qPCR 螢光訊號定性情境示意圖">
+        <svg viewBox="0 0 560 280" role="img" aria-label="qPCR 螢光訊號定性情境示意圖">
           ${svgDefs()}
-          <text x="280" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b7daf0">qPCR 螢光訊號可能情境（定性示意，非實測）</text>
-          <line x1="60" y1="34" x2="60" y2="182" stroke="#7fb2cf" stroke-width="2"/>
-          <line x1="60" y1="182" x2="520" y2="182" stroke="#7fb2cf" stroke-width="2"/>
-          <text x="290" y="202" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9bc5de">循環進程（Cycles）</text>
-          <text x="22" y="110" text-anchor="middle" transform="rotate(-90 22 110)" font-size="11.5" font-weight="700" fill="#9bc5de">相對螢光</text>
-          <path d="${curvePaths[mg]}" fill="none" stroke="#4fe3b3" stroke-width="3.8" filter="url(#glow-soft)"/>
+          <text x="280" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#b7daf0">qPCR 螢光訊號可能情境（定性示意，非實測）</text>
+          <line x1="60" y1="38" x2="60" y2="216" stroke="#7fb2cf" stroke-width="2.2"/>
+          <line x1="60" y1="216" x2="520" y2="216" stroke="#7fb2cf" stroke-width="2.2"/>
+          <text x="290" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#9bc5de">循環進程（Cycles）</text>
+          <text x="22" y="130" text-anchor="middle" transform="rotate(-90 22 130)" font-size="12" font-weight="700" fill="#9bc5de">相對螢光</text>
+          <path d="${curvePaths[mg]}" fill="none" stroke="#4fe3b3" stroke-width="4" filter="url(#glow-soft)"/>
           ${mg === 2
-            ? `<path d="M 62 178 C 204 178 266 172 320 144 S 406 98 510 95" fill="none" stroke="#ff6fa8" stroke-width="3" stroke-dasharray="7 5"/>
-               <rect x="366" y="122" width="126" height="22" rx="11" fill="rgba(11,27,43,0.86)" stroke="#ff7dad" stroke-width="1"/>
-               <text x="429" y="137" text-anchor="middle" font-size="11" font-weight="800" fill="#ffb0cf">可能的非專一訊號</text>`
+            ? `<path d="M 62 212 C 204 212 266 204 320 168 S 406 116 510 112" fill="none" stroke="#ff6fa8" stroke-width="3.2" stroke-dasharray="7 5"/>
+               <rect x="358" y="142" width="132" height="24" rx="12" fill="rgba(11,27,43,0.88)" stroke="#ff7dad" stroke-width="1.2"/>
+               <text x="424" y="158" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffb0cf">可能的非專一訊號</text>`
             : ""}
-          <text x="290" y="225" text-anchor="middle" font-size="10.5" fill="#89aec6">※ 螢光曲線本身不能單獨證明擴增專一性</text>
+          <text x="290" y="264" text-anchor="middle" font-size="11" fill="#89aec6">※ 螢光曲線本身不能單獨證明擴增專一性</text>
         </svg>
       `;
 
       return `
-        <div class="stage-canvas-wrap">
-          <svg viewBox="0 0 560 315" role="img" aria-label="引子正確匹配與錯配結合穩定性示意圖">${svgDefs()}${top}</svg>
+        <div class="dual-visual">
+          <div class="dual-pane"><svg viewBox="0 0 560 322" role="img" aria-label="引子正確匹配與錯配示意圖">${svgDefs()}${top}</svg></div>
+          <div class="dual-pane">${curveSvg}</div>
         </div>
-        <div class="stage-subchart">${curveSvg}</div>
       `;
     }
 
-    /* ========================
-       8. 單元 7：鎂離子分配池（立體微槽）
-       ======================== */
     function renderPoolSVG() {
-      const d = state.dntp * 2;
-      const e = state.edta * 2;
-      const f = 12 - d - e;
+      const d = state.dntp * 2, e = state.edta * 2, f = 12 - d - e;
       const cols = [
         { x: 98,  title: "游離 Mg²⁺ 池", sub: "隨時可進活性中心", n: f, grad: "g-mga", stroke: "#4fd8a6" },
         { x: 280, title: "Mg–dNTP 受質", sub: "正常受質搭檔",     n: d, grad: "g-mgb", stroke: "#ffaa45" },
         { x: 462, title: "EDTA 螯合鎖住", sub: "被鉗住難用",       n: e, grad: "g-edta", stroke: "#9cb7c9" }
       ];
-
       let out = `<text x="280" y="24" text-anchor="middle" font-size="12" font-weight="800" fill="#9ed8f2">總量固定 12 顆示意 Mg²⁺：拉動下方滑桿看誰搶走游離鎂</text>`;
       cols.forEach(c => {
-        out += `
-          <rect x="${c.x - 78}" y="42" width="156" height="250" rx="20" fill="rgba(14,34,52,0.78)" stroke="${c.stroke}" stroke-width="1.6"/>
-          <text x="${c.x}" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#eaf6ff">${c.title}</text>
-          <text x="${c.x}" y="80" text-anchor="middle" font-size="10.5" fill="#9cc2da">${c.sub}</text>
-        `;
+        out += `<rect x="${c.x - 78}" y="42" width="156" height="250" rx="20" fill="rgba(14,34,52,0.78)" stroke="${c.stroke}" stroke-width="1.6"/>
+                <text x="${c.x}" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#eaf6ff">${c.title}</text>
+                <text x="${c.x}" y="80" text-anchor="middle" font-size="10.5" fill="#9cc2da">${c.sub}</text>`;
         for (let i = 0; i < c.n; i++) {
-          const px = c.x - 46 + (i % 3) * 46;
-          const py = 112 + Math.floor(i / 3) * 44;
-          if (c.grad === "g-edta") {
-            // 畫出小鉗子螯合環
-            out += `<circle cx="${px}" cy="${py}" r="18" fill="none" stroke="#9dbbd0" stroke-width="2" stroke-dasharray="6 3"/>`;
-          }
+          const px = c.x - 46 + (i % 3) * 46, py = 112 + Math.floor(i / 3) * 44;
+          if (c.grad === "g-edta") out += `<circle cx="${px}" cy="${py}" r="18" fill="none" stroke="#9dbbd0" stroke-width="2" stroke-dasharray="6 3"/>`;
           out += sphere(px, py, 14.5, "Mg", c.grad, "#152b3b", 10.5);
         }
-        out += `
-          <rect x="${c.x - 48}" y="298" width="96" height="24" rx="12" fill="rgba(255,255,255,0.08)" stroke="${c.stroke}"/>
-          <text x="${c.x}" y="314" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">${c.n} 顆（示意）</text>
-        `;
+        out += `<rect x="${c.x - 48}" y="298" width="96" height="24" rx="12" fill="rgba(255,255,255,0.08)" stroke="${c.stroke}"/>
+                <text x="${c.x}" y="314" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">${c.n} 顆（示意）</text>`;
       });
-
-      if (state.hints && f <= 4) {
-        out += hintTag(98, 252, "游離鎂快見底啦！", "#ff8eb8");
-      }
-
-      return `<svg viewBox="0 0 560 336" role="img" aria-label="十二顆概念鎂離子在游離池、Mg–dNTP 與 EDTA 之間分配示意圖">${svgDefs()}${out}</svg>`;
+      if (state.hints && f <= 4) out += hintTag(102, 252, "游離鎂快見底啦！", "#ff8eb8");
+      return `<svg viewBox="0 0 560 336" role="img" aria-label="十二顆概念鎂離子分配示意圖">${svgDefs()}${out}</svg>`;
     }
 
     /* ========================
-       9. 原生 3D 球棍分子引擎（零 CDN、60fps、360° 拖曳旋轉＋點擊互動）
+       5. 原生 3D 球棍分子引擎（零 CDN）
        ======================== */
     const COLOR_3D = {
       O:   ["#ffd9e8", "#ff6ea4", "#9e1f53"],
@@ -1888,86 +1497,61 @@
     };
 
     function buildScene3D(stepFloat, isActivation = false) {
-      // stepFloat: 0 -> 1 -> 2 連續過渡
-      const t1 = Math.max(0, Math.min(1, stepFloat));       // 0..1 活化與進攻
-      const t2 = Math.max(0, Math.min(1, stepFloat - 1));   // 0..1 成鍵與 PPi 離去
-      const atoms = [];
-      const bonds = [];
+      const t1 = Math.max(0, Math.min(1, stepFloat));
+      const t2 = Math.max(0, Math.min(1, stepFloat - 1));
+      const atoms = [], bonds = [];
 
       if (isActivation) {
-        // 單元 2 專屬 3D 放大模型：去氧核糖五邊形 + 3'-OH + Mg²⁺ A + 質子轉移
-        const sugarPts = [
+        atoms.push(
           { id: "c1", x: -1.9, y: -0.3, z:  0.4, r: 14, el: "C", label: "C1′", role: "dna" },
           { id: "c2", x: -1.3, y:  0.6, z:  0.6, r: 14, el: "C", label: "C2′", role: "dna" },
           { id: "c3", x: -0.6, y:  0.4, z: -0.1, r: 15, el: "C", label: "3′C", role: "dna" },
           { id: "c4", x: -1.1, y: -0.6, z: -0.6, r: 14, el: "C", label: "C4′", role: "dna" },
-          { id: "o4", x: -1.9, y: -0.9, z: -0.1, r: 13, el: "O", label: "O4′", role: "dna" }
-        ];
-        atoms.push(...sugarPts);
-        bonds.push(["c1","c2","single"],["c2","c3","single"],["c3","c4","single"],["c4","o4","single"],["o4","c1","single"]);
-
-        atoms.push({ id: "o3", x: 0.35, y: 0.35, z: 0.1, r: 21, el: "O", label: "3′-O", role: "oh" });
-        bonds.push(["c3", "o3", "single"]);
-
-        // H 隨 t2 轉移至右側接受基團
-        const hx = 1.25 + t2 * 1.15;
-        const hy = 0.35 - Math.sin(t2 * Math.PI) * 0.65;
+          { id: "o4", x: -1.9, y: -0.9, z: -0.1, r: 13, el: "O", label: "O4′", role: "dna" },
+          { id: "o3", x: 0.35, y: 0.35, z: 0.1, r: 21, el: "O", label: "3′-O", role: "oh" }
+        );
+        bonds.push(["c1","c2","single"],["c2","c3","single"],["c3","c4","single"],["c4","o4","single"],["o4","c1","single"],["c3","o3","single"]);
+        const hx = 1.25 + t2 * 1.15, hy = 0.35 - Math.sin(t2 * Math.PI) * 0.65;
         atoms.push({ id: "h3", x: hx, y: hy, z: 0.2, r: 14, el: "H", label: t2 > 0.6 ? "H⁺" : "H", role: "oh" });
         if (t2 < 0.55) bonds.push(["o3", "h3", t1 > 0.5 ? "breaking" : "single"]);
-
-        // Mg²⁺ A 隨 t1 從上方降落配位
         const mgy = -1.7 + t1 * 0.55;
         atoms.push({ id: "mga", x: 0.35, y: mgy, z: -0.15, r: 25, el: "MgA", label: "Mg²⁺ A", role: "mga" });
         if (t1 > 0.25) bonds.push(["mga", "o3", "coord-a"]);
-
-        // 質子接受者
         atoms.push({ id: "acc", x: 2.55, y: 0.35, z: -0.1, r: 18, el: "Asp", label: "接受者", role: "pol" });
         if (t2 > 0.65) bonds.push(["h3", "acc", "coord-a"]);
-
         return { atoms, bonds };
       }
 
-      // 主雙金屬催化 3D 結構（含兩個五碳糖、α/β/γ 四面體三磷酸、雙 Mg²⁺、Asp 錨點）
-      // 1. DNA 3' 五碳糖
-      const s1 = [
+      atoms.push(
         { id: "d_o4", x: -3.2, y: -0.4, z:  0.2, r: 11, el: "O", label: "O", role: "dna" },
         { id: "d_c1", x: -2.6, y: -0.1, z:  0.8, r: 12, el: "C", label: "",  role: "dna" },
         { id: "d_c2", x: -2.2, y:  0.6, z:  0.5, r: 12, el: "C", label: "",  role: "dna" },
         { id: "d_c3", x: -2.4, y:  0.5, z: -0.3, r: 13, el: "C", label: "3′",role: "dna" },
         { id: "d_c4", x: -3.0, y: -0.1, z: -0.5, r: 12, el: "C", label: "",  role: "dna" }
-      ];
-      atoms.push(...s1);
+      );
       bonds.push(["d_o4","d_c1","single"],["d_c1","d_c2","single"],["d_c2","d_c3","single"],["d_c3","d_c4","single"],["d_c4","d_o4","single"]);
 
-      // 2. 3'-OH
       const ox = -1.45 + t2 * 0.25;
       atoms.push({ id: "o3", x: ox, y: 0.35, z: -0.15, r: 17, el: "O", label: "3′-O", role: "oh" });
       bonds.push(["d_c3", "o3", "single"]);
-
       if (t1 < 0.75) {
         atoms.push({ id: "h3", x: -1.45, y: 1.15 + t1 * 0.45, z: 0.25, r: 11, el: "H", label: "H", role: "oh" });
         if (t1 < 0.45) bonds.push(["o3", "h3", "single"]);
       }
 
-      // 3. Pα 四面體 + incoming dNTP 五碳糖
-      atoms.push({ id: "pa",  x: -0.2, y:  0.35, z:  0.0,  r: 19, el: "P", label: "Pα", role: "dntp" });
-      atoms.push({ id: "oa1", x: -0.2, y: -0.52, z:  0.48, r: 12, el: "O", label: "O",  role: "dntp" });
-      atoms.push({ id: "oa2", x: -0.2, y:  0.22, z: -0.88, r: 12, el: "O", label: "O",  role: "dntp" });
-      atoms.push({ id: "o5",  x: -0.2, y:  1.25, z:  0.15, r: 12, el: "O", label: "5′O",role: "dntp" });
-      atoms.push({ id: "s2",  x: -0.15,y:  2.05, z:  0.35, r: 17, el: "C", label: "dNTP糖", role: "dntp" });
+      atoms.push(
+        { id: "pa",  x: -0.2, y:  0.35, z:  0.0,  r: 19, el: "P", label: "Pα", role: "dntp" },
+        { id: "oa1", x: -0.2, y: -0.52, z:  0.48, r: 12, el: "O", label: "O",  role: "dntp" },
+        { id: "oa2", x: -0.2, y:  0.22, z: -0.88, r: 12, el: "O", label: "O",  role: "dntp" },
+        { id: "o5",  x: -0.2, y:  1.25, z:  0.15, r: 12, el: "O", label: "5′O",role: "dntp" },
+        { id: "s2",  x: -0.15,y:  2.05, z:  0.35, r: 17, el: "C", label: "dNTP糖", role: "dntp" }
+      );
       bonds.push(["pa","oa1","single"],["pa","oa2","single"],["pa","o5","single"],["o5","s2","single"]);
+      if (t2 > 0.35) bonds.push(["o3", "pa", "newbond"]);
+      else if (t1 > 0.45) bonds.push(["o3", "pa", "breaking"]);
 
-      if (t2 > 0.35) {
-        bonds.push(["o3", "pa", "newbond"]);
-      } else if (t1 > 0.45) {
-        bonds.push(["o3", "pa", "breaking"]);
-      }
-
-      // 4. PPi 群組（Oαβ + Pβ + Oβγ + Pγ）— 隨 t2 向右上方飄出
-      const pxShift = t2 * 1.05;
-      const pyShift = -t2 * 0.55;
-      const pzShift = t2 * 0.45;
-      const ppiAtoms = [
+      const pxShift = t2 * 1.05, pyShift = -t2 * 0.55, pzShift = t2 * 0.45;
+      atoms.push(
         { id: "oab", x: 0.72 + pxShift, y:  0.35 + pyShift, z:  0.05 + pzShift, r: 12, el: "O", label: "O",  role: "dntp" },
         { id: "pb",  x: 1.55 + pxShift, y:  0.35 + pyShift, z:  0.0  + pzShift, r: 18, el: "P", label: "Pβ", role: "dntp" },
         { id: "ob1", x: 1.55 + pxShift, y: -0.48 + pyShift, z:  0.52 + pzShift, r: 11.5, el: "O", label: "O", role: "dntp" },
@@ -1976,31 +1560,24 @@
         { id: "pg",  x: 3.18 + pxShift, y:  0.35 + pyShift, z:  0.0  + pzShift, r: 18, el: "P", label: "Pγ", role: "dntp" },
         { id: "og1", x: 3.18 + pxShift, y: -0.45 + pyShift, z:  0.52 + pzShift, r: 11.5, el: "O", label: "O", role: "dntp" },
         { id: "og2", x: 3.35 + pxShift, y:  0.95 + pyShift, z: -0.52 + pzShift, r: 11.5, el: "O", label: "O", role: "dntp" }
-      ];
-      atoms.push(...ppiAtoms);
+      );
       bonds.push(["oab","pb","single"],["pb","ob1","single"],["pb","ob2","single"],["pb","obg","single"],["obg","pg","single"],["pg","og1","single"],["pg","og2","single"]);
-      if (t2 < 0.35) {
-        bonds.push(["pa", "oab", t1 > 0.55 ? "breaking" : "single"]);
-      }
+      if (t2 < 0.35) bonds.push(["pa", "oab", t1 > 0.55 ? "breaking" : "single"]);
 
-      // 5. 雙 Mg²⁺ + 酵素 Asp 殘基錨點（留在活性中心！）
-      atoms.push({ id: "mga", x: -0.95, y: -1.15, z:  0.22, r: 22, el: "MgA", label: "Mg²⁺ A", role: "mga" });
-      atoms.push({ id: "mgb", x:  1.45, y: -1.25, z:  0.32, r: 22, el: "MgB", label: "Mg²⁺ B", role: "mgb" });
-      atoms.push({ id: "asp", x:  0.25, y: -2.05, z: -0.35, r: 14, el: "Asp", label: "Asp",    role: "pol" });
-
-      bonds.push(["asp", "mga", "coord-a"], ["asp", "mgb", "coord-b"]);
-      bonds.push(["mga", "oa1", "coord-a"]);
-      if (t2 < 0.7) {
-        bonds.push(["mga", "o3", "coord-a"]);
-        bonds.push(["mgb", "oa1", "coord-b"], ["mgb", "ob1", "coord-b"], ["mgb", "og1", "coord-b"]);
-      } else {
-        bonds.push(["mgb", "ob1", "coord-b"]);
-      }
+      atoms.push(
+        { id: "mga", x: -0.95, y: -1.15, z:  0.22, r: 22, el: "MgA", label: "Mg²⁺ A", role: "mga" },
+        { id: "mgb", x:  1.45, y: -1.25, z:  0.32, r: 22, el: "MgB", label: "Mg²⁺ B", role: "mgb" },
+        { id: "asp", x:  0.25, y: -2.05, z: -0.35, r: 14, el: "Asp", label: "Asp",    role: "pol" }
+      );
+      bonds.push(["asp","mga","coord-a"],["asp","mgb","coord-b"],["mga","oa1","coord-a"]);
+      if (t2 < 0.7) bonds.push(["mga","o3","coord-a"],["mgb","oa1","coord-b"],["mgb","ob1","coord-b"],["mgb","og1","coord-b"]);
+      else bonds.push(["mgb","ob1","coord-b"]);
 
       return { atoms, bonds };
     }
 
     let lastProjected3D = [];
+    let lastHintRects3D = [];
 
     function draw3DCanvas() {
       const canvas = $("mol3dCanvas");
@@ -2018,26 +1595,16 @@
       const W = rect.width, H = rect.height;
       ctx.clearRect(0, 0, W, H);
 
-      // 背景微光圈
-      const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.48, W * 0.62);
-      bg.addColorStop(0, "rgba(44, 102, 145, 0.25)");
-      bg.addColorStop(1, "rgba(8, 20, 34, 0.0)");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
-
-      // 平滑插值動畫步驟
       const targetStep = state.page === 0 ? 0 : state.step;
       state.animStepVal += (targetStep - state.animStepVal) * 0.14;
       if (Math.abs(targetStep - state.animStepVal) < 0.004) state.animStepVal = targetStep;
-
       if (state.autoSpin) state.rotY += 0.008;
 
       const isAct = state.page === 1;
       const scene = buildScene3D(state.animStepVal, isAct);
-
       const cosY = Math.cos(state.rotY), sinY = Math.sin(state.rotY);
       const cosX = Math.cos(state.rotX), sinX = Math.sin(state.rotX);
-      const baseScale = Math.min(W, H) * 0.195 * state.zoom3d;
+      const baseScale = Math.min(W, H) * 0.2 * state.zoom3d;
       const fov = 7.5;
 
       const projMap = {};
@@ -2055,7 +1622,6 @@
         return item;
       });
 
-      // 決定淡化焦點
       const focusRole = state.page === 0 ? ROLES[state.role].id : null;
       const isDim = a => {
         if (focusRole) return a.role !== focusRole;
@@ -2066,103 +1632,49 @@
         return false;
       };
 
-      // 建立可深度排序的繪製清單（鍵 + 原子）
       const drawList = [];
       scene.bonds.forEach(([idA, idB, type]) => {
         const A = projMap[idA], B = projMap[idB];
-        if (!A || !B) return;
-        drawList.push({
-          kind: "bond",
-          depth: (A.depth + B.depth) / 2,
-          A, B, type,
-          dim: isDim(A) && isDim(B)
-        });
+        if (A && B) drawList.push({ kind: "bond", depth: (A.depth + B.depth) / 2, A, B, type, dim: isDim(A) && isDim(B) });
       });
       projected.forEach(a => drawList.push({ kind: "atom", depth: a.depth, a, dim: isDim(a) }));
-      drawList.sort((u, v) => v.depth - u.depth); // 遠的先畫
+      drawList.sort((u, v) => v.depth - u.depth);
 
       drawList.forEach(item => {
         ctx.save();
-        if (item.dim) ctx.globalAlpha = 0.25;
+        if (item.dim) ctx.globalAlpha = 0.24;
         if (item.kind === "bond") {
           const { A, B, type } = item;
-          ctx.beginPath();
-          ctx.moveTo(A.sx, A.sy);
-          ctx.lineTo(B.sx, B.sy);
-          ctx.lineCap = "round";
-          if (type === "coord-a") {
-            ctx.setLineDash([5, 4]);
-            ctx.strokeStyle = "#59e8b8";
-            ctx.lineWidth = 2;
-          } else if (type === "coord-b") {
-            ctx.setLineDash([5, 4]);
-            ctx.strokeStyle = "#ffb75e";
-            ctx.lineWidth = 2;
-          } else if (type === "breaking") {
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = "#ff9675";
-            ctx.lineWidth = 2.6;
-          } else if (type === "newbond") {
-            ctx.strokeStyle = "#ff6ea4";
-            ctx.lineWidth = 5.5;
-            ctx.shadowColor = "#ff6ea4";
-            ctx.shadowBlur = 12;
-          } else {
-            ctx.strokeStyle = "#7ba9c9";
-            ctx.lineWidth = Math.max(2.6, 5 * ((A.persp + B.persp) / 2));
-          }
+          ctx.beginPath(); ctx.moveTo(A.sx, A.sy); ctx.lineTo(B.sx, B.sy); ctx.lineCap = "round";
+          if (type === "coord-a") { ctx.setLineDash([5, 4]); ctx.strokeStyle = "#59e8b8"; ctx.lineWidth = 2; }
+          else if (type === "coord-b") { ctx.setLineDash([5, 4]); ctx.strokeStyle = "#ffb75e"; ctx.lineWidth = 2; }
+          else if (type === "breaking") { ctx.setLineDash([4, 4]); ctx.strokeStyle = "#ff9675"; ctx.lineWidth = 2.6; }
+          else if (type === "newbond") { ctx.strokeStyle = "#ff6ea4"; ctx.lineWidth = 5.5; ctx.shadowColor = "#ff6ea4"; ctx.shadowBlur = 12; }
+          else { ctx.strokeStyle = "#7ba9c9"; ctx.lineWidth = Math.max(2.6, 5 * ((A.persp + B.persp) / 2)); }
           ctx.stroke();
         } else {
-          const a = item.a;
-          const pal = COLOR_3D[a.el] || COLOR_3D.C;
-          const grad = ctx.createRadialGradient(
-            a.sx - a.sr * 0.3, a.sy - a.sr * 0.32, a.sr * 0.1,
-            a.sx, a.sy, a.sr
-          );
-          grad.addColorStop(0, pal[0]);
-          grad.addColorStop(0.5, pal[1]);
-          grad.addColorStop(1, pal[2]);
-
-          // 若是選取中的角色或被點擊的原子，加上外光暈
-          if ((focusRole && a.role === focusRole) || state.picked3d === a.id) {
-            ctx.shadowColor = "#ff8fbf";
-            ctx.shadowBlur = 16;
-          } else {
-            ctx.shadowColor = "rgba(0,0,0,0.45)";
-            ctx.shadowBlur = 6;
-            ctx.shadowOffsetY = 3;
-          }
-
-          ctx.beginPath();
-          ctx.arc(a.sx, a.sy, a.sr, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.fill();
-          ctx.lineWidth = 1.1;
-          ctx.strokeStyle = "rgba(255,255,255,0.3)";
-          ctx.stroke();
-
-          // 球面高光
-          ctx.shadowBlur = 0;
-          ctx.shadowOffsetY = 0;
-          ctx.beginPath();
-          ctx.ellipse(a.sx - a.sr * 0.28, a.sy - a.sr * 0.3, a.sr * 0.26, a.sr * 0.14, -0.5, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255,255,255,0.42)";
-          ctx.fill();
-
+          const a = item.a, pal = COLOR_3D[a.el] || COLOR_3D.C;
+          const grad = ctx.createRadialGradient(a.sx - a.sr * 0.3, a.sy - a.sr * 0.32, a.sr * 0.1, a.sx, a.sy, a.sr);
+          grad.addColorStop(0, pal[0]); grad.addColorStop(0.5, pal[1]); grad.addColorStop(1, pal[2]);
+          if ((focusRole && a.role === focusRole) || state.picked3d === a.id) { ctx.shadowColor = "#ff8fbf"; ctx.shadowBlur = 16; }
+          else { ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3; }
+          ctx.beginPath(); ctx.arc(a.sx, a.sy, a.sr, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
+          ctx.lineWidth = 1.1; ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.stroke();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.beginPath(); ctx.ellipse(a.sx - a.sr * 0.28, a.sy - a.sr * 0.3, a.sr * 0.26, a.sr * 0.14, -0.5, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.42)"; ctx.fill();
           if (a.label) {
             const darkTxt = ["P", "H", "MgA", "MgB"].includes(a.el);
             const ratio = a.label.length >= 4 ? 0.43 : (a.label.length >= 3 ? 0.52 : 0.62);
             ctx.fillStyle = darkTxt ? "#152b3b" : "#ffffff";
             ctx.font = `800 ${Math.max(9, Math.round(a.sr * ratio))}px system-ui, "Noto Sans TC", sans-serif`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.fillText(a.label, a.sx, a.sy + 0.5);
           }
         }
         ctx.restore();
       });
 
-      // 3D 直覺白話浮標（跟隨焦點，可點擊展開／收合詳解）
       lastHintRects3D = [];
       if (state.hints) {
         const hints = [];
@@ -2172,24 +1684,19 @@
         if (projMap.pa && focusRole === "dntp") hints.push([projMap.pa, "留 Pα、放走 PPi", "#ffe066"]);
         if (projMap.d_c3 && focusRole === "dna") hints.push([projMap.d_c3, "3′ 延長接點", "#8ed6ff"]);
         hints.forEach(([node, txt, col]) => {
-          const isOpen = state.activeHint === txt;
+          const isOpen = state.activeHint === txt && state.duckOpen;
           const labelTxt = txt + (isOpen ? " −" : " +");
           ctx.save();
           ctx.font = `800 11px system-ui, "Noto Sans TC", sans-serif`;
-          const tw = ctx.measureText(labelTxt).width + 18;
-          const th = 22;
+          const tw = ctx.measureText(labelTxt).width + 18, th = 22;
           const bx = Math.max(8, Math.min(W - tw - 8, node.sx - tw / 2));
-          const by = Math.max(8, node.sy - node.sr - 28);
-          ctx.fillStyle = isOpen ? "rgba(255,106,160,0.34)" : "rgba(9,24,38,0.9)";
+          const by = Math.max(44, node.sy - node.sr - 28);
+          ctx.fillStyle = isOpen ? "rgba(255,106,160,0.38)" : "rgba(9,24,38,0.9)";
           ctx.strokeStyle = isOpen ? "#ff92be" : col;
           ctx.lineWidth = isOpen ? 2 : 1.3;
-          ctx.beginPath();
-          ctx.roundRect(bx, by, tw, th, 11);
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(bx, by, tw, th, 11); ctx.fill(); ctx.stroke();
           ctx.fillStyle = isOpen ? "#ffffff" : col;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(labelTxt, bx + tw / 2, by + th / 2);
           ctx.restore();
           lastHintRects3D.push({ key: txt, x: bx, y: by, w: tw, h: th });
@@ -2199,8 +1706,6 @@
       lastProjected3D = projected;
       ctx.restore();
     }
-
-    let lastHintRects3D = [];
 
     function start3DLoop() {
       cancelAnimationFrame(state.rafId);
@@ -2218,61 +1723,54 @@
       let dragging = false, moved = false, lastX = 0, lastY = 0;
 
       canvas.onpointerdown = e => {
-        dragging = true;
-        moved = false;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
         canvas.setPointerCapture(e.pointerId);
       };
-
       canvas.onpointermove = e => {
         if (!dragging) return;
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
         if (Math.hypot(dx, dy) > 3) moved = true;
         state.rotY += dx * 0.011;
         state.rotX = Math.max(-1.25, Math.min(1.25, state.rotX + dy * 0.011));
-        lastX = e.clientX;
-        lastY = e.clientY;
+        lastX = e.clientX; lastY = e.clientY;
       };
-
       canvas.onpointerup = e => {
         dragging = false;
         if (!moved) {
           const rect = canvas.getBoundingClientRect();
-          const cx = e.clientX - rect.left;
-          const cy = e.clientY - rect.top;
-
-          // 1) 優先偵測有沒有點擊到 3D 白話提示浮標
+          const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
           const hitHint = lastHintRects3D.find(h => cx >= h.x - 4 && cx <= h.x + h.w + 4 && cy >= h.y - 4 && cy <= h.y + h.h + 4);
           if (hitHint) {
-            state.activeHint = state.activeHint === hitHint.key ? null : hitHint.key;
+            if (state.activeHint === hitHint.key && state.duckOpen) {
+              state.activeHint = null;
+            } else {
+              state.activeHint = hitHint.key;
+              state.pickedInfo = null;
+              state.duckOpen = true;
+            }
             render();
             return;
           }
-
-          // 2) 偵測點擊到哪顆 3D 原子
           const hit = [...lastProjected3D].sort((a, b) => a.depth - b.depth)
             .find(a => Math.hypot(cx - a.sx, cy - a.sy) <= a.sr + 6);
           if (hit) {
             state.picked3d = hit.id;
             const rIdx = ROLES.findIndex(r => r.id === hit.role);
-            if (rIdx >= 0 && state.page === 0) {
-              state.role = rIdx;
-              render();
-            } else {
-              const bubbleLead = $("duckLead");
-              const bubbleSub = $("duckSub");
-              const found = ROLES.find(r => r.id === hit.role);
-              if (found && bubbleLead && bubbleSub) {
-                bubbleLead.textContent = `你點到了「${hit.label || found.name}」！`;
-                bubbleSub.textContent = found.sub;
+            if (rIdx >= 0) {
+              if (state.page === 0) {
+                state.role = rIdx;
+                state.activeHint = null;
+              } else {
+                const found = ROLES[rIdx];
+                state.pickedInfo = { title: `點選原子：${hit.label || found.name}`, lead: found.lead, sub: found.sub, mood: found.mood, takeaway: found.takeaway };
+                state.activeHint = null;
               }
+              state.duckOpen = true;
+              render();
             }
           }
         }
       };
-
       canvas.onwheel = e => {
         e.preventDefault();
         state.zoom3d = Math.max(0.68, Math.min(1.55, state.zoom3d - e.deltaY * 0.0008));
@@ -2280,480 +1778,290 @@
     }
 
     /* ========================
-       10. 小鴨對話內容生成器（各單元短句＋進階補充）
+       6. 小波博士對話內容（整合本關主線＋白話提示詳解＋點擊原子）
        ======================== */
-    function getDuckSpeech() {
+    function getMainDuckSpeech() {
       switch (state.page) {
         case 0: {
           const r = ROLES[state.role];
-          return {
-            mood: r.mood,
-            badge: `正在介紹：${r.name}`,
-            lead: r.lead,
-            sub: r.sub,
-            takeaway: r.takeaway,
-            deep: r.deep
-          };
+          return { mood: r.mood, badge: `角色：${r.name}`, lead: r.lead, sub: r.sub, takeaway: r.takeaway, deep: r.deep };
         }
         case 1: {
-          const steps = [
-            {
-              mood: "curious",
-              badge: "步驟 1／3 · 尚未活化",
-              lead: "3′-OH 上的小氫（H）現在還黏得緊緊的，氧原子還不好發動攻擊。",
-              sub: "按下「下一步」，看看 Mg²⁺ A 靠過來會發生什麼事！",
-              takeaway: "未去質子化前，3′-OH 還不夠活躍"
-            },
-            {
-              mood: "spark",
-              badge: "步驟 2／3 · Mg²⁺ A 配位",
-              lead: "薄荷綠的 Mg²⁺ A 靠近跟氧配位啦！O–H 之間的拉力馬上變鬆。",
-              sub: "記住喔：Mg²⁺ 自己帶正電，它只是幫忙鬆開，不會把 H⁺ 抓在自己身上。",
-              takeaway: "Mg²⁺ A 當路易斯酸，拉低 3′-OH 的 pKa"
-            },
-            {
-              mood: "cheer",
-              badge: "步驟 3／3 · 質子轉移完成",
-              lead: "咻！質子移交給旁邊的接受基團，氧原子的孤對電子亮起來囉！",
-              sub: "現在這顆 3′ 氧已經準備好去敲開新核苷酸的 Pα 大門了。",
-              takeaway: "質子交給接受者 → 氧就緒準備親核攻擊"
-            }
+          const s = [
+            { mood: "curious", badge: "步驟 1／3 · 尚未活化", lead: "3′-OH 上的小氫（H）還黏得緊緊的，氧原子還不好出手。", sub: "按下方「下一步」，看看 Mg²⁺ A 靠過來會發生什麼事！", takeaway: "未去質子化前，3′-OH 還不夠活躍" },
+            { mood: "spark",   badge: "步驟 2／3 · Mg²⁺ A 配位", lead: "薄荷綠 Mg²⁺ A 靠近跟氧配位啦！O–H 之間的拉力馬上變鬆。", sub: "記得喔：Mg²⁺ 帶正電，它幫忙鬆開，不會把 H⁺ 抓在自己身上。", takeaway: "Mg²⁺ A 當路易斯酸，拉低 3′-OH 的 pKa" },
+            { mood: "cheer",   badge: "步驟 3／3 · 質子轉移", lead: "咻！質子移交給旁邊的接受基團，氧原子的孤對電子亮起來囉！", sub: "現在這顆 3′ 氧準備好去敲開新核苷酸的 Pα 大門了。", takeaway: "質子交給接受者 → 氧就緒準備親核攻擊" }
           ][state.step];
-          return {
-            ...steps,
-            deep: [
-              "Mg²⁺ 屬路易斯酸（Lewis acid），與 3′-OH 配位有助降低其 pKa 並穩定電荷分布。",
-              "質子接受者（如水分子或附近殘基）與轉移時序隨聚合酶種類不同，不代表一定有游離 O⁻ 中間體。"
-            ]
-          };
+          return { ...s, deep: ["Mg²⁺ 屬路易斯酸，與 3′-OH 配位有助降低其 pKa 並穩定電荷分布。", "質子接受者（如水分子或附近殘基）與轉移時序隨聚合酶種類不同，不代表必有游離 O⁻ 中間體。"] };
         }
         case 2: {
-          const steps = [
-            {
-              mood: "curious",
-              badge: "步驟 1／3 · 鎖定目標 Pα",
-              lead: "雖然整個磷酸群帶負電，但 Pα 中心其實藏著一點點部分正電（δ⁺）！",
-              sub: "這讓帶孤對電子的 3′-O 剛好找到準星，對準 Pα 準備出手。",
-              takeaway: "P–O 鍵極性讓 Pα 中心帶部分正電 δ⁺"
-            },
-            {
-              mood: "spark",
-              badge: "步驟 2／3 · 電子對進攻！",
-              lead: "看那道粉紅彎箭頭！氧的孤對電子流向 Pα，同時 Pα–Oβ 開始斷裂。",
-              sub: "小提醒：彎箭頭代表「電子對重新分布」，不是整顆氧原子飛過去撞人喔！",
-              takeaway: "親核攻擊：新鍵形成與舊鍵斷裂同步耦合"
-            },
-            {
-              mood: "cheer",
-              badge: "步驟 3／3 · 延長一格＋PPi 離場",
-              lead: "啪答！新的 O–P 磷酸二酯鍵接上去了，DNA 成功延長一個核苷酸！",
-              sub: "留下的只有 Pα；β 和 γ 兩個磷酸牽手變成焦磷酸（PPi）功成身退。",
-              takeaway: "Pα 併入 DNA 骨架，PPi 帶走多餘磷酸"
-            }
+          const s = [
+            { mood: "curious", badge: "步驟 1／3 · 鎖定 Pα", lead: "磷酸整體雖帶負電，但 Pα 中心藏著一點部分正電（δ⁺）！", sub: "帶孤對電子的 3′-O 剛好瞄準 Pα，準備出手建立新鍵。", takeaway: "P–O 鍵極性讓 Pα 中心帶部分正電 δ⁺" },
+            { mood: "spark",   badge: "步驟 2／3 · 電子對進攻", lead: "看那道粉紅彎箭頭！氧的孤對電子流向 Pα，同時 Pα–Oβ 開始斷裂。", sub: "彎箭頭表示「電子對重新分布」，不是整顆氧原子飛過去撞人喔！", takeaway: "親核攻擊：新鍵形成與舊鍵斷裂同步耦合" },
+            { mood: "cheer",   badge: "步驟 3／3 · 延長一格", lead: "啪答！新的 O–P 磷酸二酯鍵接上去了，DNA 成功延長一個核苷酸！", sub: "只留下 Pα；β 和 γ 牽手變成焦磷酸（PPi）功成身退。", takeaway: "Pα 併入 DNA 骨架，PPi 帶走多餘磷酸" }
           ][state.step];
-          return {
-            ...steps,
-            deep: [
-              "親核攻擊（Nucleophilic attack）需要活性中心精確的幾何排列（in-line attack）。",
-              "彎箭頭是化學記號，用來表示電子對的移動方向與鍵結重組。"
-            ]
-          };
+          return { ...s, deep: ["親核攻擊（Nucleophilic attack）需要活性中心精確的直線幾何排列。", "彎箭頭為化學記號，用來表示電子對的轉移方向與鍵結重組。"] };
         }
         case 3: {
-          if (state.metalFocus === 0) {
-            return {
-              mood: "spark",
-              badge: "聚焦 Mg²⁺ A（催化端）",
-              lead: "我是左邊的 Mg²⁺ A！我的專長是靠近 3′-OH 幫忙活化氧原子。",
-              sub: "少了我的話，3′-OH 很難順利去質子化，反應會卡在起跑線。",
-              takeaway: "Mg²⁺ A 主管 3′-OH 活化與對位",
-              deep: [
-                "經典雙金屬模型中，Metal A 主要配位於 3′-OH、Pα 非橋接氧與保守 Asp 殘基。",
-                "部分時間解析晶體結構另觀察到第三金屬離子，其時序與角色仍依酵素種類研究討論中。"
-              ]
-            };
-          }
-          if (state.metalFocus === 1) {
-            return {
-              mood: "happy",
-              badge: "聚焦 Mg²⁺ B（受質端）",
-              lead: "我是右邊的 Mg²⁺ B！我把 α、β、γ 三磷酸牢牢扶穩，讓 Pα 乖乖站好。",
-              sub: "等新鍵一接上，我也負責穩住負電、順手送焦磷酸 PPi 出場！",
-              takeaway: "Mg²⁺ B 主管三磷酸定位與送走 PPi",
-              deep: [
-                "Metal B 協助結合 Mg–dNTP、中和三磷酸負電排斥，並降低 PPi 離去時的能量障礙。",
-                "兩顆金屬反應後仍留於催化循環或隨配體釋放，不會併入 DNA 共價骨架。"
-              ]
-            };
-          }
-          const steps = [
-            {
-              mood: "happy",
-              badge: "雙金屬合作 · 步驟 1／3",
-              lead: "兩顆鎂離子分工超默契：左邊 A 負責活化氧，右邊 B 負責抓住三磷酸！",
-              sub: "試著點下方按鈕單獨看 A 或 B，或按「下一步」看它們一起完成催化。",
-              takeaway: "A 活化進攻端，B 扶穩受質端"
-            },
-            {
-              mood: "spark",
-              badge: "雙金屬合作 · 步驟 2／3",
-              lead: "反應最吃力的過渡態時刻，兩顆鎂一起把負電荷穩穩托住！",
-              sub: "這就是為什麼酵素加雙鎂能讓反應速度快上好幾個數量級。",
-              takeaway: "共同穩定過渡態負電＝降低反應門檻"
-            },
-            {
-              mood: "cheer",
-              badge: "雙金屬合作 · 步驟 3／3",
-              lead: "新鍵完成！注意看喔，兩顆 Mg²⁺ 留在口袋裡，沒有變成 DNA 的一部份！",
-              sub: "真正的催化劑做完工作會全身而退，準備迎接下一顆 dNTP。",
-              takeaway: "金屬是催化幫手，不會變成 DNA 骨架"
-            }
+          const deep = ["經典雙金屬離子催化機制見於多數 DNA 聚合酶。", "部分時間解析晶體學研究亦觀察到第三金屬離子參與，細節依酵素種類仍有討論。"];
+          if (state.metalFocus === 0) return { mood: "spark", badge: "聚焦 Mg²⁺ A", lead: "左邊 Mg²⁺ A 專攻活化 3′-OH，幫忙鬆開小氫、拉近氧與 Pα！", sub: "少了它，3′-OH 會卡在起跑線動不了。", takeaway: "Mg²⁺ A 主管 3′-OH 活化與對位", deep };
+          if (state.metalFocus === 1) return { mood: "happy", badge: "聚焦 Mg²⁺ B", lead: "右邊 Mg²⁺ B 像三爪夾扶穩 α、β、γ 三磷酸，最後還護送 PPi 離場！", sub: "同時中和三磷酸的負電排斥，讓 Pα 乖乖對準。", takeaway: "Mg²⁺ B 主管三磷酸定位與送走 PPi", deep };
+          const s = [
+            { mood: "happy", badge: "雙金屬合作 · 1／3", lead: "兩顆鎂分工超默契：左邊 A 活化氧，右邊 B 抓住三磷酸！", sub: "可點下方按鈕單獨看 A 或 B，或按「下一步」看合作瞬間。", takeaway: "A 活化進攻端，B 扶穩受質端" },
+            { mood: "spark", badge: "雙金屬合作 · 2／3", lead: "最吃力的過渡態時刻，兩顆鎂一起把負電荷穩穩托住！", sub: "讓反應跨過門檻的速度快上好幾個數量級。", takeaway: "共同穩定過渡態負電＝降低反應門檻" },
+            { mood: "cheer", badge: "雙金屬合作 · 3／3", lead: "新鍵完成！兩顆 Mg²⁺ 留在口袋裡，不會變成 DNA 骨架！", sub: "稱職的催化幫手做完會全身而退，迎接下一顆 dNTP。", takeaway: "金屬是催化幫手，不會變成 DNA 骨架" }
           ][state.step];
-          return {
-            ...steps,
-            deep: [
-              "經典雙金屬離子催化機制（Two-metal-ion mechanism）見於多數 DNA 聚合酶。",
-              "近年時間解析蛋白質晶體學在部分聚合酶亦觀察到第三金屬離子參與，細節隨酵素種類仍有討論。"
-            ]
-          };
+          return { ...s, deep };
         }
         case 4: {
-          const texts = [
-            {
-              mood: "uhoh",
-              badge: "沒有催化幫忙時",
-              lead: "哇，這座山好高！沒有聚合酶跟雙鎂穩定過渡態，分子很難爬過去。",
-              sub: "高能障代表反應速率極慢，在實驗時間內幾乎看不到 DNA 順利延長。",
-              takeaway: "過渡態不穩定 → 活化自由能高"
-            },
-            {
-              mood: "cheer",
-              badge: "聚合酶＋雙鎂協助時",
-              lead: "矮了一大截！催化劑開了一條好走的山路，讓反應輕鬆跨過去。",
-              sub: "記得喔：起點和終點的高度沒有變，催化不是另外塞燃料給反應！",
-              takeaway: "催化＝穩定過渡態、降低能障，不改起終點"
-            },
-            {
-              mood: "spark",
-              badge: "對照比較",
-              lead: "把粉紅線和綠線疊在一起看：起點跟終點完全相同，差就在中間那座山！",
-              sub: "雙 Mg²⁺ 和聚合酶口袋就是靠『穩住山頂的過渡態』把能障壓下來的。",
-              takeaway: "比較重點：省下的是翻山越嶺的過渡態能量"
-            }
+          const s = [
+            { mood: "uhoh",  badge: "無催化高能障", lead: "哇，這座山好高！沒有聚合酶跟雙鎂穩定過渡態，分子很難爬過去。", sub: "高能障代表反應速率極慢，實驗時間內幾乎看不到延伸。", takeaway: "過渡態不穩定 → 活化自由能高" },
+            { mood: "cheer", badge: "雙鎂催化低能障", lead: "矮了一大截！催化劑開了一條好爬的山路，讓反應輕鬆跨過去。", sub: "記得喔：起點和終點高度沒變，催化不是另外塞燃料給反應！", takeaway: "催化＝穩定過渡態、降低能障" },
+            { mood: "spark", badge: "對照比較", lead: "兩條線起點與終點完全相同，差就在中間過渡態那座山的高度！", sub: "點擊圖上的「+」提示，或切換單看高／低能障對照看看。", takeaway: "省下的是翻山越嶺的過渡態能量" }
           ][state.curve];
-          return {
-            ...texts,
-            deep: [
-              "此圖起點與終點相同，僅為說明催化降低活化自由能（ΔG‡）的教學概念圖。",
-              "並不代表實際各步驟自由能數值，也非實測有無 Mg²⁺ 之動力學數據。"
-            ]
-          };
+          return { ...s, deep: ["此圖起點與終點相同，僅為說明催化降低活化自由能（ΔG‡）的教學概念圖。", "不代表實際各步驟自由能數值，也非有無 Mg²⁺ 的實測動力學比較。"] };
         }
         case 5: {
-          const texts = [
-            {
-              mood: "uhoh",
-              badge: "相對 Mg²⁺：偏低",
-              lead: "鎂太少啦！雖然錯配不會亂黏，但連正確反應都缺催化幫手，曲線起跳變慢。",
-              sub: "往下拉滑桿到「中」，看看什麼叫擴增效率跟專一性的黃金平衡！",
-              takeaway: "鎂不足 → 催化受限、產量可能掉下來"
-            },
-            {
-              mood: "cheer",
-              badge: "相對 Mg²⁺：適中（黃金區）",
-              lead: "剛剛好！正確配對穩穩擴增，錯配的尾巴翹起來黏不住！",
-              sub: "這就是為什麼每套 PCR／qPCR 配方都要把 Mg²⁺ 濃度最佳化。",
-              takeaway: "適中濃度兼顧擴增效率與引子專一性"
-            },
-            {
-              mood: "uhoh",
-              badge: "相對 Mg²⁺：過高",
-              lead: "哎呀鎂加太多了！你看一堆 Mg²⁺ 跑來屏蔽負電，把錯配引子也硬壓黏住！",
-              sub: "下面曲線跟著冒出粉紅虛線（可能的非專一訊號）——鎂真的不是越多越好！",
-              takeaway: "鎂過多 → 穩定錯配、增加非專一擴增風險"
-            }
+          const s = [
+            { mood: "uhoh",  badge: "相對 Mg²⁺：偏低", lead: "鎂太少啦！雖然錯配不會亂黏，但連正確反應也缺幫手、起跳變慢。", sub: "把下方滑桿拉到「適中」，看看擴增與專一性的黃金平衡！", takeaway: "鎂不足 → 催化受限、產量可能掉下來" },
+            { mood: "cheer", badge: "相對 Mg²⁺：適中", lead: "剛剛好！正確配對穩穩擴增，錯配的 3′ 尾巴翹起來黏不住！", sub: "每套 PCR／qPCR 配方都在找這段甜蜜點。", takeaway: "適中濃度兼顧擴增效率與引子專一性" },
+            { mood: "uhoh",  badge: "相對 Mg²⁺：過高", lead: "哎呀鎂加太多！一堆 Mg²⁺ 屏蔽排斥，把錯配引子也硬壓黏住啦！", sub: "右邊曲線冒出粉紅虛線（可能的非專一訊號）——鎂真的不是越多越好！", takeaway: "鎂過多 → 穩定錯配、增非專一擴增風險" }
           ][state.mg];
-          return {
-            ...texts,
-            deep: [
-              "不同聚合酶、緩衝液、引子與檢體都會影響最佳 Mg²⁺ 濃度；本圖屬定性教學，不預測 Ct 或推薦配方。",
-              "粉紅虛線示意可能的非專一訊號（例如染劑法偵測到的其他雙股 DNA）；探針法未必出現相同曲線，實際判讀仍須依檢測化學與實驗驗證。"
-            ]
-          };
+          return { ...s, deep: ["不同聚合酶、緩衝液、引子與檢體都會影響最佳 Mg²⁺ 濃度；本圖為定性教學，不預測 Ct 或推薦配方。", "粉紅虛線示意可能的非專一訊號（如染劑法偵測之雙股 DNA）；探針法未必出現相同曲線，實際判讀仍依檢測化學與驗證為準。"] };
         }
         case 6: {
           const f = 12 - state.dntp * 2 - state.edta * 2;
-          const mood = f <= 4 ? "uhoh" : (f >= 8 ? "cheer" : "happy");
-          const lead = f <= 4
-            ? `糟糕！游離池只剩 ${f} 顆鎂了，大多被 dNTP 或 EDTA 分走囉！`
-            : `目前還有 ${f} 顆游離 Mg²⁺ 待命，活性中心隨時有鎂可以用！`;
-          const sub = state.edta > 0
-            ? "注意看右邊：EDTA 像小鉗子一樣把鎂牢牢螯合鎖住，這跟正常搭檔 Mg–dNTP 不一樣喔。"
-            : "試著把 EDTA 往上拉看看：檢體如果殘留太多螯合劑，游離鎂會瞬間縮水！";
           return {
-            mood,
+            mood: f <= 4 ? "uhoh" : (f >= 8 ? "cheer" : "happy"),
             badge: `游離 Mg²⁺：${f}／12 顆`,
-            lead,
-            sub,
+            lead: f <= 4 ? `糟糕！游離池只剩 ${f} 顆鎂，大多被 dNTP 或 EDTA 分走啦！` : `還有 ${f} 顆游離 Mg²⁺ 待命，活性中心隨時有鎂可以用！`,
+            sub: state.edta > 0 ? "看右邊：EDTA 像小鉗子把鎂牢牢螯合鎖住，跟正常搭檔 Mg–dNTP 不一樣喔。" : "試著拉高 EDTA 看看：檢體若殘留過多螯合劑，游離鎂會瞬間縮水！",
             takeaway: "Mg–dNTP 是正常受質；EDTA 會搶走可用鎂",
-            deep: [
-              "實際反應中 PPi、DNA 骨架與緩衝液離子也會影響鎂離子分布。",
-              "本模型採固定 12 顆粒子做定性分配示意，未納入結合常數（Kd）、化學平衡與溫度效應。"
-            ]
+            deep: ["PPi、DNA 骨架與緩衝液配體也會影響鎂離子分布。", "本模型採固定 12 顆粒子做定性分配示意，未納入結合常數、化學平衡與溫度效應。"]
           };
         }
       }
     }
 
-    function renderMeter(labelText, level, tone = "mint") {
-      const pct = [24, 60, 92][level];
-      const txt = ["低", "中", "高"][level];
-      const bg = tone === "pink"
-        ? (level === 2 ? "#e8528a" : (level === 1 ? "#f0a642" : "#55b58d"))
-        : (level === 0 ? "#e69224" : (level === 2 ? "#2ea67d" : "#4b9fd8"));
+    function renderDuckDock() {
+      const mainSpeech = getMainDuckSpeech();
+      const hintInfo = (state.hints && state.activeHint) ? HINT_DETAILS[state.activeHint] : null;
+      const isHintMode = Boolean(hintInfo);
+      const isPickedMode = !isHintMode && Boolean(state.pickedInfo);
+
+      const mood = isHintMode ? hintInfo.mood : (isPickedMode ? state.pickedInfo.mood : mainSpeech.mood);
+      const badge = isHintMode ? "💬 提示詳解" : (isPickedMode ? state.pickedInfo.title : mainSpeech.badge);
+      const lead = isHintMode ? hintInfo.title : (isPickedMode ? state.pickedInfo.lead : mainSpeech.lead);
+      const sub = isHintMode ? hintInfo.body : (isPickedMode ? state.pickedInfo.sub : mainSpeech.sub);
+      const takeaway = isHintMode ? hintInfo.tip : (isPickedMode ? state.pickedInfo.takeaway : mainSpeech.takeaway);
+
       return `
-        <div>
-          <div class="meter-row"><span>${labelText}</span><span>${txt}</span></div>
-          <div class="meter-track"><div class="meter-fill" style="width:${pct}%;background:${bg}"></div></div>
+        <div class="duck-dock-row">
+          <div class="duck-dock ${state.duckOpen ? "" : "is-collapsed"}">
+            <button id="duckToggle" class="duck-trigger" type="button" aria-expanded="${state.duckOpen}" aria-label="${state.duckOpen ? "往左收起小波對話框" : "展開小波對話框"}">
+              <span class="duck-trigger-face">${duckAvatarSVG(mood)}</span>
+              ${state.duckOpen ? "" : `<span class="duck-collapsed-pill"><span class="duck-pulse-dot"></span>▶ 小波</span>`}
+            </button>
+
+            <div class="duck-drawer" aria-hidden="${!state.duckOpen}">
+              <div class="duck-bubble-card ${isHintMode ? "is-hint-mode" : ""}">
+                <div class="duck-bubble-top">
+                  <div class="duck-title-line">
+                    <span>小波博士</span>
+                    <span class="duck-badge">${badge}</span>
+                  </div>
+                  <div class="duck-actions">
+                    ${isHintMode || isPickedMode
+                      ? `<button id="backMainSpeech" class="duck-mini-btn" type="button">↩ 回本關</button>`
+                      : `<button id="toggleDeep" class="duck-mini-btn" type="button" aria-pressed="${state.deep}">🔍 進階${state.deep ? "▲" : "▼"}</button>`}
+                    <button id="duckCollapse" class="duck-collapse-btn" type="button">◀ 收起</button>
+                  </div>
+                </div>
+                <p class="duck-lead">${lead}</p>
+                <p class="duck-sub">${sub}</p>
+                <div class="duck-bottom-line">
+                  <span class="takeaway-pill">💡 ${takeaway}</span>
+                </div>
+                ${!isHintMode && !isPickedMode && state.deep ? `
+                  <div class="deep-inline">
+                    <strong>進階科學筆記：</strong>
+                    <ul>${mainSpeech.deep.map(x => `<li>${x}</li>`).join("")}</ul>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          </div>
         </div>
       `;
     }
 
+    function renderModal() {
+      if (state.modal === "units") {
+        return `
+          <div class="modal-backdrop" data-close-modal="1">
+            <div class="modal-card" role="dialog" aria-modal="true" aria-label="選擇教學單元">
+              <div class="modal-head">
+                <h2>🧪 選擇探索單元（共 ${UNITS.length} 關）</h2>
+                <button class="modal-close" id="closeModal" type="button">關閉 ✕</button>
+              </div>
+              <div class="unit-grid">
+                ${UNITS.map((u, i) => `
+                  <button data-page="${i}" aria-pressed="${state.page === i}">${String(i + 1).padStart(2, "0")} · ${u}</button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (state.modal === "info") {
+        return `
+          <div class="modal-backdrop" data-close-modal="1">
+            <div class="modal-card" role="dialog" aria-modal="true" aria-label="分子色標與科學資料來源">
+              <div class="modal-head">
+                <h2>📖 分子色標與科學來源</h2>
+                <button class="modal-close" id="closeModal" type="button">關閉 ✕</button>
+              </div>
+              <strong>分子色標圖例</strong>
+              <div class="legend-grid">
+                <span class="legend-chip"><span class="dot" style="background:#4aa9e8"></span>DNA／去氧核糖</span>
+                <span class="legend-chip"><span class="dot" style="background:#ff77a9"></span>氧（O）</span>
+                <span class="legend-chip"><span class="dot" style="background:#ffd24c"></span>磷（P）</span>
+                <span class="legend-chip"><span class="dot" style="background:#4fd8a6"></span>Mg²⁺ A（催化）</span>
+                <span class="legend-chip"><span class="dot" style="background:#ffaa45"></span>Mg²⁺ B（定位）</span>
+              </div>
+              <strong>教學模型限制說明</strong>
+              <p>本教材採經典雙金屬離子催化模型，分子幾何、比例、能量與濃度效果為教學示意，並非晶體結構、實測曲線或配方。δ 表示部分電荷；不同聚合酶的質子轉移與第三金屬角色仍須依研究條件解讀。</p>
+              <strong>科學資料與閱讀來源</strong>
+              <p>
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3047511/" target="_blank" rel="noopener">Johnson, The kinetic and chemical mechanism of high-fidelity DNA polymerases</a>；
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3496073/" target="_blank" rel="noopener">Structures of dNTP Intermediate States During DNA Polymerase Active Site Assembly</a>；
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4629682/" target="_blank" rel="noopener">Mechanism of the nucleotidyl-transfer reaction in DNA polymerase revealed by time-resolved protein crystallography</a>；
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6319748/" target="_blank" rel="noopener">Catalytic mechanism of DNA polymerases—Two metal ions or three?</a>；
+                <a href="https://pubmed.ncbi.nlm.nih.gov/40436087/" target="_blank" rel="noopener">Magnesium chloride optimization in PCR, review and meta-analysis</a>；
+                <a href="https://www.neb.com/tools-and-resources/usage-guidelines/guidelines-for-pcr-optimization-with-taq-dna-polymerase" target="_blank" rel="noopener">NEB Taq PCR optimization</a>。
+              </p>
+              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.0.2 · 單檔免登入、不蒐集個人資料。</p>
+            </div>
+          </div>
+        `;
+      }
+      return "";
+    }
+
     /* ========================
-       11. 主畫面渲染
+       7. 主畫面渲染
        ======================== */
     function render() {
-      // 導覽列
-      $("nav").innerHTML = UNITS.map((name, i) => `
-        <button data-page="${i}" aria-pressed="${state.page === i}">${i + 1} · ${name}</button>
-      `).join("");
-
       const supports3D = state.page <= 3;
       if (!supports3D) {
         state.view3d = false;
         cancelAnimationFrame(state.rafId);
       }
 
-      // 左側舞台內容
-      let stageHTML = "";
-      let controlsHTML = "";
-
+      let visualHTML = "";
       if (supports3D && state.view3d) {
-        stageHTML = `
-          <div class="stage-canvas-wrap">
-            <canvas id="mol3dCanvas" class="mol3d" aria-label="可自由旋轉的 3D 分子模型"></canvas>
-          </div>
-          <div class="hud-3d">
-            <span>👆 拖曳 360° 旋轉 · 點原子看小鴨解說</span>
-            <div class="hud-3d-actions">
-              <button class="stage-btn" id="spin3d" aria-pressed="${state.autoSpin}">🔄 自動轉</button>
-              <button class="stage-btn" id="zoomIn">＋</button>
-              <button class="stage-btn" id="zoomOut">－</button>
-              <button class="stage-btn" id="reset3d">歸位</button>
+        visualHTML = `
+          <div class="stage-visual">
+            <span class="hud-3d-tip">👆 拖曳 360° 旋轉 · 點分子或「+」提示叫小波解說</span>
+            <div class="hud-3d-float">
+              <button id="spin3d" aria-pressed="${state.autoSpin}">🔄 自動轉</button>
+              <button id="zoomIn" aria-label="放大">＋</button>
+              <button id="zoomOut" aria-label="縮小">－</button>
+              <button id="reset3d">歸位</button>
             </div>
-          </div>
-        `;
-      } else {
-        if (state.page === 0) {
-          stageHTML = `<div class="stage-canvas-wrap">${renderMolecular25D(0, "roles")}</div>`;
-        } else if (state.page === 1) {
-          stageHTML = `<div class="stage-canvas-wrap">${renderActivation25D(state.step)}</div>`;
-        } else if (state.page === 2) {
-          stageHTML = `<div class="stage-canvas-wrap">${renderMolecular25D(state.step, "attack")}</div>`;
-        } else if (state.page === 3) {
-          stageHTML = `<div class="stage-canvas-wrap">${renderMolecular25D(state.step, "metals")}</div>`;
-        } else if (state.page === 4) {
-          stageHTML = `<div class="stage-canvas-wrap">${renderEnergySVG()}</div>`;
-        } else if (state.page === 5) {
-          stageHTML = renderPrimerAndCurve();
-        } else {
-          stageHTML = `<div class="stage-canvas-wrap">${renderPoolSVG()}</div>`;
-        }
-      }
-
-      // 下方互動控制列
-      if (state.page === 0) {
-        controlsHTML = `
-          <div class="btn-row">
-            ${ROLES.map((r, i) => `<button data-role="${i}" aria-pressed="${state.role === i}">${r.name}</button>`).join("")}
-          </div>
-          <p class="micro-note">💡 小技巧：除了按按鈕，也可以直接點圖上的分子讓小鴨幫你介紹喔！</p>
-        `;
-      } else if (state.page === 1 || state.page === 2 || state.page === 3) {
-        const extraFocus = state.page === 3 ? `
-          <div class="btn-row">
-            ${["只看 Mg²⁺ A", "只看 Mg²⁺ B", "雙金屬合作"].map((t, i) => `
-              <button data-mfocus="${i}" class="${state.metalFocus === i ? "soft-active" : ""}" aria-pressed="${state.metalFocus === i}">${t}</button>
-            `).join("")}
-          </div>
-        ` : "";
-        controlsHTML = `
-          ${extraFocus}
-          <div class="btn-row">
-            <button data-step="-1" ${state.step === 0 ? "disabled" : ""}>← 上一步</button>
-            <button id="resetStep">↺ 重播</button>
-            <button id="playStep">${state.timer !== null ? "⏸ 暫停" : "▶ 自動播放"}</button>
-            <button class="primary" data-step="1" ${state.step === 2 ? "disabled" : ""}>下一步 →</button>
-            <span class="step-badge">步驟 ${state.step + 1} / 3</span>
-          </div>
-        `;
-      } else if (state.page === 4) {
-        controlsHTML = `
-          <div class="btn-row">
-            ${["只看高能障", "只看低能障", "同時比較兩者"].map((t, i) => `
-              <button data-curve="${i}" aria-pressed="${state.curve === i}">${t}</button>
-            `).join("")}
+            <canvas id="mol3dCanvas" class="mol3d" aria-label="可自由旋轉的 3D 分子模型"></canvas>
           </div>
         `;
       } else if (state.page === 5) {
-        controlsHTML = `
-          <div class="slider-card">
-            <div class="slider-head">
-              <label for="mgSlider">調整相對 Mg²⁺ 濃度</label>
-              <span class="slider-val" id="mgOut">${["偏低", "適中", "過高"][state.mg]}</span>
-            </div>
+        visualHTML = renderPrimerAndCurveDual();
+      } else {
+        let svgContent = "";
+        if (state.page === 0) svgContent = renderMolecular25D(0, "roles");
+        else if (state.page === 1) svgContent = renderActivation25D(state.step);
+        else if (state.page === 2) svgContent = renderMolecular25D(state.step, "attack");
+        else if (state.page === 3) svgContent = renderMolecular25D(state.step, "metals");
+        else if (state.page === 4) svgContent = renderEnergySVG();
+        else svgContent = renderPoolSVG();
+        visualHTML = `<div class="stage-visual">${svgContent}</div>`;
+      }
+
+      // 底部當關專屬控制列
+      let bottomCenter = "";
+      if (state.page === 0) {
+        bottomCenter = ROLES.map((r, i) => `<button data-role="${i}" aria-pressed="${state.role === i}">${r.name}</button>`).join("");
+      } else if (state.page === 1 || state.page === 2 || state.page === 3) {
+        const focusBtns = state.page === 3
+          ? ["只看 A", "只看 B", "雙金屬"].map((t, i) => `<button data-mfocus="${i}" class="${state.metalFocus === i ? "mint-active" : ""}" aria-pressed="${state.metalFocus === i}">${t}</button>`).join("")
+          : "";
+        bottomCenter = `
+          ${focusBtns}
+          <button data-step="-1" ${state.step === 0 ? "disabled" : ""}>← 上一步</button>
+          <button id="resetStep">↺ 重播</button>
+          <button id="playStep">${state.timer !== null ? "⏸ 暫停" : "▶ 播放"}</button>
+          <button class="primary" data-step="1" ${state.step === 2 ? "disabled" : ""}>下一步 →</button>
+          <span class="step-pill">步驟 ${state.step + 1} / 3</span>
+        `;
+      } else if (state.page === 4) {
+        bottomCenter = ["只看高能障", "只看低能障", "同時比較"].map((t, i) => `<button data-curve="${i}" aria-pressed="${state.curve === i}">${t}</button>`).join("");
+      } else if (state.page === 5) {
+        const catPct = [25, 92, 60][state.mg], misPct = [24, 58, 92][state.mg];
+        bottomCenter = `
+          <label class="slider-inline">
+            <span>相對 Mg²⁺</span>
             <input id="mgSlider" type="range" min="0" max="2" step="1" value="${state.mg}">
+            <span class="slider-val-tag">${["偏低", "適中", "過高"][state.mg]}</span>
+          </label>
+          <div class="meters-inline">
+            <span class="meter-mini">催化<span class="meter-bar"><span style="width:${catPct}%;background:#4fe3b3"></span></span></span>
+            <span class="meter-mini">錯配<span class="meter-bar"><span style="width:${misPct}%;background:#ff6aa0"></span></span></span>
           </div>
         `;
       } else {
-        controlsHTML = `
-          <div class="slider-card">
-            <div class="slider-head">
-              <label for="dntpSlider">相對 dNTP 含量</label>
-              <span class="slider-val" id="dntpOut">${["低", "中", "高"][state.dntp]}</span>
-            </div>
+        bottomCenter = `
+          <label class="slider-inline">
+            <span>dNTP</span>
             <input id="dntpSlider" type="range" min="0" max="2" step="1" value="${state.dntp}">
-          </div>
-          <div class="slider-card">
-            <div class="slider-head">
-              <label for="edtaSlider">相對 EDTA（螯合劑）含量</label>
-              <span class="slider-val" id="edtaOut">${["無／極低", "中", "高"][state.edta]}</span>
-            </div>
+            <span class="slider-val-tag">${["低", "中", "高"][state.dntp]}</span>
+          </label>
+          <label class="slider-inline">
+            <span>EDTA</span>
             <input id="edtaSlider" type="range" min="0" max="2" step="1" value="${state.edta}">
-          </div>
+            <span class="slider-val-tag">${["無", "中", "高"][state.edta]}</span>
+          </label>
         `;
       }
 
-      // 右側小鴨對話泡泡
-      const duck = getDuckSpeech();
-      const extraMeters = state.page === 5 ? `
-        <div class="meters-box">
-          ${renderMeter("催化條件（示意）", [0, 2, 1][state.mg], "mint")}
-          ${renderMeter("錯配穩定性（示意）", state.mg, "pink")}
-        </div>
-      ` : "";
-
-      const stageBadgeText = supports3D
-        ? (state.view3d ? "3D 立體旋轉顯微鏡" : "2.5D 微光顯微鏡視窗")
-        : "暗視野微光教學視窗";
-
-      document.body.classList.toggle("fs-lock", state.fullscreen);
-
-      const fsDuckStrip = state.fullscreen && state.fsDuckOpen ? `
-        <div class="fs-duck-strip">
-          <div class="hint-pop-duck">${duckAvatarSVG(duck.mood)}</div>
-          <div style="flex:1;min-width:0">
-            <strong>小波博士：</strong>${duck.lead} <span style="color:#52697a">${duck.sub}</span>
-          </div>
-          <button class="hint-pop-close" id="toggleFsDuck" style="color:#233d50;background:#ffeaf2;border-color:#f0bfd4">收起 ✕</button>
-        </div>
-      ` : "";
-
-      const fsBottomBar = state.fullscreen ? `
-        <div class="fs-bottom-bar">
-          ${controlsHTML}
-        </div>
-      ` : "";
-
-      $("panel").innerHTML = `
-        <div class="panel-head">
-          <h2>${String(state.page + 1).padStart(2, "0")}｜${UNITS[state.page]}</h2>
-          <div class="toolbar">
-            <button id="toggleHints" class="${state.hints ? "soft-active" : ""}" aria-pressed="${state.hints}">🏷️ 直覺白話提示（可點開）</button>
-          </div>
-        </div>
-
-        <div class="workspace">
-          <div>
-            <div class="stage-shell ${state.fullscreen ? "is-fullscreen" : ""}" id="stageShell">
-              <div class="stage-topbar">
-                <span class="stage-badge"><span class="stage-badge-dot"></span>${stageBadgeText}${state.fullscreen ? ` · ${UNITS[state.page]}` : ""}</span>
-                <div class="stage-pills">
-                  ${supports3D ? `
-                    <button class="stage-btn" id="mode25d" aria-pressed="${!state.view3d}">📐 2.5D 精細圖</button>
-                    <button class="stage-btn" id="mode3d" aria-pressed="${state.view3d}">🧊 3D 自由旋轉</button>
-                  ` : ""}
-                  ${state.fullscreen ? `
-                    <button class="stage-btn" id="toggleHintsFs" aria-pressed="${state.hints}">🏷️ 提示</button>
-                    <button class="stage-btn" id="toggleFsDuck" aria-pressed="${state.fsDuckOpen}">🐥 小波說話</button>
-                  ` : ""}
-                  <button class="stage-btn" id="toggleFullscreen" aria-pressed="${state.fullscreen}">${state.fullscreen ? "✕ 退出全螢幕" : "⛶ 全螢幕"}</button>
-                </div>
-              </div>
-              ${stageHTML}
-              ${renderHintPopover()}
-              ${fsDuckStrip}
-              ${fsBottomBar}
-            </div>
-
-            ${state.fullscreen ? "" : `
-              <div class="stage-controls">
-                ${controlsHTML}
-                <p class="micro-note">💡 帶「+」的白話提示膠囊可以直接點開看詳解，再點一次或按收合就會收起來。教學示意｜分子幾何、比例與時序經簡化；δ 表示部分電荷。</p>
-              </div>
-            `}
+      $("app").innerHTML = `
+        <header class="theater-top">
+          <div class="brand-group">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <h1 class="brand-title">qPCR 分子探索實驗室</h1>
+            <span class="brand-ver">v2.0.2</span>
+            <button id="openUnits" class="unit-picker-btn" type="button">☰ ${String(state.page + 1).padStart(2, "0")}｜${UNITS[state.page]} (${state.page + 1}/${UNITS.length}) ▾</button>
           </div>
 
-          <aside class="companion-col">
-            <div class="duck-stage">
-              <div class="duck-header">
-                <div class="duck-avatar">${duckAvatarSVG(duck.mood)}</div>
-                <div>
-                  <div class="duck-name">
-                    <span>小波博士</span>
-                    <span class="duck-role-tag">${duck.badge}</span>
-                  </div>
-                  <div class="duck-subtitle">PinkDuckLab 分子嚮導</div>
-                </div>
-              </div>
+          <div class="top-actions">
+            ${supports3D ? `
+              <button id="mode25d" aria-pressed="${!state.view3d}">📐 2.5D</button>
+              <button id="mode3d" aria-pressed="${state.view3d}">🧊 3D 旋轉</button>
+            ` : ""}
+            <button id="toggleHints" class="${state.hints ? "mint-active" : ""}" aria-pressed="${state.hints}">🏷️ 提示</button>
+            <button id="openInfo" type="button">📖 圖例／文獻</button>
+          </div>
+        </header>
 
-              <div class="speech-bubble">
-                <p class="speech-lead" id="duckLead">${duck.lead}</p>
-                <p class="speech-sub" id="duckSub">${duck.sub}</p>
-                <div class="takeaway-chip">💡 ${duck.takeaway}</div>
-              </div>
+        <main class="stage-main">
+          ${visualHTML}
+          ${renderDuckDock()}
+        </main>
 
-              <div class="deep-toggle-wrap">
-                <button id="toggleDeep" class="deep-toggle-btn" aria-pressed="${state.deep}">
-                  <span>🔍 聽小波補充進階科學細節</span>
-                  <span>${state.deep ? "收起 ▲" : "展開 ▼"}</span>
-                </button>
-                ${state.deep ? `
-                  <div class="deep-drawer">
-                    <strong>進階筆記與限制：</strong>
-                    <ul>${duck.deep.map(item => `<li>${item}</li>`).join("")}</ul>
-                  </div>
-                ` : ""}
-              </div>
-            </div>
+        <footer class="theater-bottom">
+          <button data-page="${state.page - 1}" ${state.page === 0 ? "disabled" : ""}>◀ 上一關</button>
+          <div class="bottom-center">${bottomCenter}</div>
+          <button class="primary" data-page="${state.page + 1}" ${state.page === UNITS.length - 1 ? "disabled" : ""}>下一關 ▶</button>
+        </footer>
 
-            ${extraMeters}
-
-            <div class="legend-strip" aria-label="分子色標圖例">
-              <span class="legend-dot-chip"><span class="dot" style="background:#4aa9e8"></span>DNA／核糖</span>
-              <span class="legend-dot-chip"><span class="dot" style="background:#ff77a9"></span>氧（O）</span>
-              <span class="legend-dot-chip"><span class="dot" style="background:#ffd24c"></span>磷（P）</span>
-              <span class="legend-dot-chip"><span class="dot" style="background:#4fd8a6"></span>Mg²⁺ A</span>
-              <span class="legend-dot-chip"><span class="dot" style="background:#ffaa45"></span>Mg²⁺ B</span>
-            </div>
-          </aside>
-        </div>
-
-        <div class="panel-foot">
-          <button data-page="${state.page - 1}" ${state.page === 0 ? "disabled" : ""}>← 上一單元</button>
-          <span class="version-tag">單元 ${state.page + 1} / ${UNITS.length}</span>
-          <button class="primary" data-page="${state.page + 1}" ${state.page === UNITS.length - 1 ? "disabled" : ""}>下一單元 →</button>
-        </div>
+        ${renderModal()}
       `;
 
       if (supports3D && state.view3d) {
@@ -2763,10 +2071,7 @@
     }
 
     function stopAutoPlay() {
-      if (state.timer !== null) {
-        clearInterval(state.timer);
-        state.timer = null;
-      }
+      if (state.timer !== null) { clearInterval(state.timer); state.timer = null; }
     }
 
     function setPage(p) {
@@ -2775,69 +2080,81 @@
       state.page = p;
       state.step = 0;
       state.activeHint = null;
+      state.pickedInfo = null;
       state.picked3d = null;
+      state.modal = null;
       state.animStepVal = 0;
       render();
     }
 
     /* ========================
-       12. 全域事件委派
+       8. 事件處理
        ======================== */
     document.addEventListener("click", e => {
-      // 1) 優先處理點擊 2.5D 白話提示膠囊（展開／收合）
+      if (e.target.dataset && e.target.dataset.closeModal) {
+        state.modal = null; render(); return;
+      }
+
       const hintBtn = e.target.closest("[data-hint]");
       if (hintBtn) {
         const key = hintBtn.dataset.hint;
-        state.activeHint = state.activeHint === key ? null : key;
+        if (state.activeHint === key && state.duckOpen) {
+          state.activeHint = null;
+        } else {
+          state.activeHint = key;
+          state.pickedInfo = null;
+          state.duckOpen = true;
+        }
         render();
         return;
       }
 
-      // 2) 點擊 SVG 內的分子角色
       const pick = e.target.closest("[data-pick]");
       if (pick) {
-        const roleId = pick.dataset.pick;
-        const idx = ROLES.findIndex(r => r.id === roleId);
+        const idx = ROLES.findIndex(r => r.id === pick.dataset.pick);
         if (idx >= 0) {
           if (state.page === 0) {
             state.role = idx;
             state.activeHint = null;
-            render();
-            return;
+            state.pickedInfo = null;
           } else {
             const r = ROLES[idx];
-            const lead = $("duckLead"), sub = $("duckSub");
-            if (lead && sub) {
-              lead.textContent = `你點到了「${r.name}」！`;
-              sub.textContent = r.sub;
-            }
-            return;
+            state.pickedInfo = { title: `點選分子：${r.name}`, lead: r.lead, sub: r.sub, mood: r.mood, takeaway: r.takeaway };
+            state.activeHint = null;
           }
+          state.duckOpen = true;
+          render();
+          return;
         }
       }
 
       const b = e.target.closest("button");
       if (!b || b.disabled) return;
 
-      if (b.id === "closeHintPop") { state.activeHint = null; render(); return; }
-      if (b.id === "toggleFullscreen") { state.fullscreen = !state.fullscreen; render(); return; }
-      if (b.id === "toggleFsDuck") { state.fsDuckOpen = !state.fsDuckOpen; render(); return; }
+      if (b.id === "duckToggle") { state.duckOpen = !state.duckOpen; render(); return; }
+      if (b.id === "duckCollapse") { state.duckOpen = false; render(); return; }
+      if (b.id === "backMainSpeech") { state.activeHint = null; state.pickedInfo = null; render(); return; }
+      if (b.id === "openUnits") { state.modal = "units"; render(); return; }
+      if (b.id === "openInfo") { state.modal = "info"; render(); return; }
+      if (b.id === "closeModal") { state.modal = null; render(); return; }
       if (b.dataset.page !== undefined) { setPage(Number(b.dataset.page)); return; }
-      if (b.dataset.role !== undefined) { state.role = Number(b.dataset.role); state.activeHint = null; render(); return; }
-      if (b.dataset.mfocus !== undefined) { state.metalFocus = Number(b.dataset.mfocus); state.activeHint = null; render(); return; }
+      if (b.dataset.role !== undefined) { state.role = Number(b.dataset.role); state.activeHint = null; state.pickedInfo = null; render(); return; }
+      if (b.dataset.mfocus !== undefined) { state.metalFocus = Number(b.dataset.mfocus); state.activeHint = null; state.pickedInfo = null; render(); return; }
       if (b.dataset.curve !== undefined) { state.curve = Number(b.dataset.curve); state.activeHint = null; render(); return; }
       if (b.dataset.step !== undefined) {
         stopAutoPlay();
         state.step = Math.max(0, Math.min(2, state.step + Number(b.dataset.step)));
         state.activeHint = null;
+        state.pickedInfo = null;
         render();
         return;
       }
-      if (b.id === "resetStep") { stopAutoPlay(); state.step = 0; state.activeHint = null; render(); return; }
+      if (b.id === "resetStep") { stopAutoPlay(); state.step = 0; state.activeHint = null; state.pickedInfo = null; render(); return; }
       if (b.id === "playStep") {
         if (state.timer !== null) { stopAutoPlay(); render(); return; }
         if (state.step >= 2) state.step = 0;
         state.activeHint = null;
+        state.pickedInfo = null;
         state.timer = setInterval(() => {
           state.step++;
           if (state.step >= 2) stopAutoPlay();
@@ -2847,7 +2164,7 @@
         return;
       }
       if (b.id === "toggleDeep") { state.deep = !state.deep; render(); return; }
-      if (b.id === "toggleHints" || b.id === "toggleHintsFs") {
+      if (b.id === "toggleHints") {
         state.hints = !state.hints;
         if (!state.hints) state.activeHint = null;
         render();
@@ -2863,17 +2180,13 @@
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        if (state.activeHint) {
-          state.activeHint = null;
-          render();
-        } else if (state.fullscreen) {
-          state.fullscreen = false;
-          render();
-        }
+        if (state.modal) { state.modal = null; render(); }
+        else if (state.activeHint || state.pickedInfo) { state.activeHint = null; state.pickedInfo = null; render(); }
       } else if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-hint]")) {
         e.preventDefault();
         const key = e.target.closest("[data-hint]").dataset.hint;
-        state.activeHint = state.activeHint === key ? null : key;
+        state.activeHint = (state.activeHint === key && state.duckOpen) ? null : key;
+        if (state.activeHint) state.duckOpen = true;
         render();
       }
     });
