@@ -833,7 +833,21 @@
 
     const $ = id => document.getElementById(id);
 
+    const PAGE = {
+      ZOOM: 0,
+      ROLES: 1,
+      ACTIVATE: 2,
+      ATTACK: 3,
+      METALS: 4,
+      KNOCKOUT: 5,
+      ENERGY: 6,
+      CONC: 7,
+      POOL: 8,
+      CLINIC: 9
+    };
+
     const UNITS = [
+      "顯微鏡變焦",
       "認識角色",
       "活化 3′-OH",
       "親核攻擊",
@@ -841,11 +855,36 @@
       "拔零件實驗",
       "活化能",
       "濃度最佳化",
-      "鎂離子分配"
+      "鎂離子分配",
+      "排錯小診所"
+    ];
+
+    const CLINIC_CASES = [
+      {
+        id: "flat",
+        short: "病例 1：曲線躺平",
+        name: "病例 1｜整管曲線躺平不動",
+        initMg: 0,
+        initEdta: 0
+      },
+      {
+        id: "nonspec",
+        short: "病例 2：粉紅雜訊",
+        name: "病例 2｜冒出粉紅非專一雜訊",
+        initMg: 2,
+        initEdta: 0
+      },
+      {
+        id: "edta",
+        short: "病例 3：紫頭管翻車",
+        name: "病例 3｜標準鎂卻還是躺平",
+        initMg: 1,
+        initEdta: 2
+      }
     ];
 
     const state = {
-      page: 0,
+      page: PAGE.ZOOM,
       kidMode: true,       // 預設開啟「🧸 小孩也懂」積木工廠比喻模式，可一鍵切換專業版
       duckOpen: true,      // 預設展開小波說話；按「◀ 收起」往左縮進小波大頭後
       deep: false,         // 進階科學筆記展開
@@ -853,7 +892,9 @@
       activeHint: null,    // 點到哪一顆白話提示（null = 講本關主線）
       pickedInfo: null,    // 點到哪個角色／3D 原子
       modal: null,         // "units" | "info" | null
-      view3d: false,       // 2.5D / 3D 切換（單元 0~3）
+      view3d: false,       // 2.5D / 3D 切換（單元 02~05）
+      // 階段 3：顯微鏡變焦倍率（0: 1×, 1: 100×, 2: 10,000×, 3: 1,000,000×）
+      zoomLevel: 0,
       step: 0,
       role: 0,
       metalFocus: 2,
@@ -863,6 +904,12 @@
       labEdta: false,
       labTried: false,
       labFound: [],        // 收集已觸發的結果鍵：ok / noA / noB / none / edta
+      // 階段 4：排錯小診所狀態
+      clinicCase: 0,
+      clinicMg: 0,
+      clinicEdta: 0,
+      clinicRan: false,
+      clinicSolved: [],
       mg: 1,
       dntp: 1,
       edta: 0,
@@ -1136,6 +1183,53 @@
         mood: "cheer", title: "為什麼這次門順利開了？",
         body: "Mg²⁺ A 幫忙鬆開 3′-OH 的小氫、Mg²⁺ B 穩穩托住三磷酸並送走 PPi，兩位搭檔各司其職，新磷酸二酯鍵一氣呵成！",
         tip: "試著點圖上 Mg²⁺ A / B 把它們拔掉，看看少誰會卡在哪"
+      },
+      // 階段 3：顯微鏡變焦提示
+      "一滴液體藏著上億分子工廠！": {
+        mood: "spark", title: "20 µL 試管裡到底裝了什麼？",
+        body: "看似透明的一小滴 qPCR 反應液裡，同時飄浮著上億個 DNA 模板、引子、dNTP、耐熱 DNA 聚合酶、緩衝液與 Mg²⁺ 離子。升溫降溫間，每個分子工廠都在同步複製！",
+        tip: "按「放大一階」鑽進液滴裡看看"
+      },
+      "引子 3′-OH 就是延伸起點": {
+        mood: "happy", title: "為什麼一定要有引子（Primer）？",
+        body: "DNA 聚合酶沒辦法憑空從零開始合成，它需要一小段先黏在模板上的引子，從引子的 3′-OH 端點往後一格一格延伸！",
+        tip: "所有延長動作都從 3′-OH 出發"
+      },
+      "聚合酶手掌抓住雙股與雙鎂": {
+        mood: "spark", title: "聚合酶的「手掌」活性中心",
+        body: "DNA 聚合酶立體結構常被比喻成右手：手指、拇指穩住模板與新 dNTP，而「手掌（Palm）」區保守的 Asp 殘基正好把兩顆 Mg²⁺ 固定在催化核心！",
+        tip: "催化發生在手掌心裡最精準的口袋"
+      },
+      "這就是百萬倍的催化舞台！": {
+        mood: "cheer", title: "歡迎來到原子與電子層級！",
+        body: "放大到百萬倍後，你看到的就是接下來第 02～06 關的完整舞台：3′-OH 的孤對電子準備攻擊 dNTP 的 Pα，而雙 Mg²⁺ 就在正上方穩定全場。",
+        tip: "按右下角「下一關 ▶」開始認識每一位角色"
+      },
+      // 階段 4：排錯小診所提示
+      "雙鎂缺席，聚合酶停工": {
+        mood: "uhoh", title: "診斷線索：游離 Mg²⁺ 不足",
+        body: "活性中心少了 Mg²⁺ A 與 B 催化，3′-OH 難活化、三磷酸也定位不住，聚合酶無法延伸，導致整條 qPCR 螢光曲線躺平在基線。",
+        tip: "處方：將 Mg²⁺ 調回「適中（標準）」，再重跑測試"
+      },
+      "鎂太多硬壓錯配黏住！": {
+        mood: "uhoh", title: "診斷線索：Mg²⁺ 濃度過高",
+        body: "過量正電 Mg²⁺ 過度屏蔽 DNA 負電骨架的排斥力，連不完全配對的錯配引子也被黏住並開始擴增，造成曲線出現額外的非專一訊號。",
+        tip: "處方：將 Mg²⁺ 從「過高」調回「適中（標準）」"
+      },
+      "EDTA 大鉗子夾走了游離鎂！": {
+        mood: "uhoh", title: "診斷線索：EDTA 螯合劑殘留",
+        body: "臨床紫頭管（EDTA 抗凝血）若萃取純化未將 EDTA 清洗乾淨，殘留的 EDTA 會像六爪鉗子牢牢鎖住游離 Mg²⁺，即使有加標準 MgCl₂，曲線依舊躺平！",
+        tip: "處方：先點「🧼 洗淨殘留 EDTA」，再維持標準 Mg²⁺ 重跑"
+      },
+      "游離鎂部分被夾走，起跳變晚": {
+        mood: "curious", title: "診斷線索：仍有少量 EDTA 殘留",
+        body: "洗掉一半後游離鎂稍微回升，曲線開始勉強起跳，但仍明顯延遲且效率不佳。把殘留 EDTA 徹底洗淨最保險！",
+        tip: "再點一次清洗，讓 EDTA 歸零"
+      },
+      "配方黃金平衡！快按重跑驗證": {
+        mood: "cheer", title: "看起來分子現場恢復正常了！",
+        body: "沒有多餘 EDTA 搶鎂，Mg²⁺ 又剛好在黃金甜蜜點——正確引子穩穩延長、錯配乖乖彈開。按下「▶ 重跑這管 qPCR！」看看曲線吧！",
+        tip: "按「▶ 重跑這管 qPCR！」完成這管的搶救"
       }
     };
 
@@ -1210,7 +1304,11 @@
       if (type === "coord-a") return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#59e8b8" stroke-width="2" stroke-dasharray="5 4" opacity="0.88"/>`;
       if (type === "coord-b") return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffb75e" stroke-width="2" stroke-dasharray="5 4" opacity="0.88"/>`;
       if (type === "breaking") return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff9878" stroke-width="2.4" stroke-dasharray="4 4"/>`;
-      if (type === "newbond") return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff72ab" stroke-width="5" stroke-linecap="round" filter="url(#glow-soft)"/>`;
+      if (type === "newbond") return `
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff72ab" stroke-width="11" stroke-linecap="round" opacity="0.28"/>
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff82b6" stroke-width="5.2" stroke-linecap="round"/>
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffe0ee" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+      `;
       return `
         <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4e7490" stroke-width="6" stroke-linecap="round"/>
         <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b6d9f0" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
@@ -1243,10 +1341,10 @@
           <text x="${cx}" y="${(orientation === "left" ? cy - 28 : cy - 24) + 3}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">O</text>
           <text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">${labelMain}</text>
           ${orientation === "left"
-            ? `<text x="${cx + 25}" y="${cy + 26}" font-size="10" font-weight="800" fill="#a8e4ff">3′</text>
-               <text x="${cx - 33}" y="${cy - 10}" font-size="10" font-weight="800" fill="#a8e4ff">5′</text>`
-            : `<text x="${cx - 32}" y="${cy - 8}" font-size="10" font-weight="800" fill="#a8e4ff">5′</text>
-               <text x="${cx + 22}" y="${cy + 23}" font-size="10" font-weight="800" fill="#a8e4ff">3′</text>`}
+            ? `<text x="${cx + 18}" y="${cy + 39}" text-anchor="middle" font-size="11" font-weight="800" fill="#a8e4ff">3′</text>
+               <text x="${cx - 33}" y="${cy - 10}" font-size="10.5" font-weight="800" fill="#a8e4ff">5′</text>`
+            : `<text x="${cx - 33}" y="${cy - 8}" font-size="10.5" font-weight="800" fill="#a8e4ff">5′</text>
+               <text x="${cx + 24}" y="${cy + 24}" font-size="10.5" font-weight="800" fill="#a8e4ff">3′</text>`}
         </g>
       `;
     }
@@ -1282,7 +1380,7 @@
         return "pickable";
       };
 
-      const ppiShift = step === 2 ? "translate(16, -24)" : "translate(0, 0)";
+      const ppiShift = step === 2 ? "translate(20, -6)" : "translate(0, 0)";
       let out = `
         <g class="${cls("pol")}" data-pick="pol">
           <path d="M 38 72 C 42 22, 160 14, 280 18 C 405 22, 522 26, 526 95 C 530 170, 524 274, 494 314 C 460 338, 128 338, 62 312 C 26 296, 30 142, 38 72 Z"
@@ -1296,10 +1394,10 @@
 
         <g class="${cls("dna")}" data-pick="dna">
           <path d="M 14 146 L 44 166" stroke="#53a4dc" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+          ${bond3D(94, 196, 136, 184, "single")}
           <polygon points="104,132 122,124 134,136 128,154 108,154" fill="#2c7ab8" stroke="#8ed6ff" stroke-width="1.4"/>
           <text x="119" y="144" text-anchor="middle" font-size="9.5" font-weight="800" fill="#e6f7ff">鹼基</text>
           ${pentoseSugar(76, 174, "去氧核糖", "left")}
-          ${bond3D(94, 198, 136, 185, "single")}
         </g>
 
         <g class="${cls("oh")}" data-pick="oh">
@@ -1312,7 +1410,7 @@
           ${step === 1 ? `
             <circle cx="172" cy="176" r="3" fill="#ff74ad" filter="url(#glow-soft)"/>
             <circle cx="172" cy="186" r="3" fill="#ff74ad" filter="url(#glow-soft)"/>
-            <text x="122" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd98a">H⁺ 轉移至接受基團</text>
+            <text x="116" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd98a">H⁺ 轉移至接受基團</text>
           ` : ""}
           ${state.deep && step !== 2 ? `<circle cx="171" cy="177" r="2.4" fill="#ffd4e7"/><circle cx="171" cy="185" r="2.4" fill="#ffd4e7"/>` : ""}
         </g>
@@ -1358,7 +1456,7 @@
         out += `
           <path d="M 176 176 Q 212 146 242 174" fill="none" stroke="#ff73ad" stroke-width="3" marker-end="url(#arrow-pink)" filter="url(#glow-soft)"/>
           <path d="M 294 176 Q 305 154 321 168" fill="none" stroke="#ff73ad" stroke-width="2.6" marker-end="url(#arrow-pink)"/>
-          <text x="210" y="208" text-anchor="middle" font-size="12" font-weight="800" fill="#ff9cc5">成鍵與斷鍵同步耦合</text>
+          <text x="192" y="214" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ff9cc5">成鍵與斷鍵同步耦合</text>
         `;
       }
       if (step === 2) {
@@ -1373,13 +1471,13 @@
         if (isRoleMode) {
           out += hintTag(114, 80, "鬆開 H 的幫手", "#6bf0c2");
           out += hintTag(456, 74, "扶穩三磷酸尾巴", "#ffc97a");
-          out += hintTag(152, 286, "從這裡往下接！", "#ff9cc5");
+          out += hintTag(152, 288, "從這裡往下接！", "#ff9cc5");
         } else if (step === 0) {
-          out += hintTag(152, 286, "準備交出 H", "#ff9cc5");
+          out += hintTag(152, 288, "準備交出 H", "#ff9cc5");
           out += hintTag(112, 80, "A：幫忙活化氧", "#6bf0c2");
           out += hintTag(456, 74, "B：抓穩 α β γ", "#ffc97a");
         } else if (step === 1) {
-          out += hintTag(206, 136, "電子對進攻 Pα！", "#ff9cc5");
+          out += hintTag(138, 288, "電子對進攻 Pα！", "#ff9cc5");
           out += hintTag(456, 74, "穩住過渡態負電", "#ffc97a");
         } else if (step === 2) {
           out += hintTag(108, 82, "鎂留在酵素不入鏈", "#6bf0c2");
@@ -1390,13 +1488,13 @@
 
     function renderActivation25D(step) {
       let out = `
-        <path d="M 34 62 C 42 22, 514 22, 524 66 C 534 140, 526 276, 496 312 C 460 338, 96 338, 56 312 C 26 286, 26 120, 34 62 Z"
+        <path d="M 34 52 C 42 8, 514 8, 524 54 C 534 140, 526 276, 496 314 C 460 340, 96 340, 56 314 C 26 286, 26 120, 34 52 Z"
               fill="url(#g-pocket)" stroke="#4c8c9c" stroke-width="1.5" stroke-dasharray="6 5"/>
-        <text x="280" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8ccae0">放大觀察：DNA 末端 3′-OH 如何被 Mg²⁺ A 活化</text>
+        <text x="280" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8ccae0">放大觀察：DNA 末端 3′-OH 如何被 Mg²⁺ A 活化</text>
+        ${bond3D(112, 194, 198, 176, "single")}
         <polygon points="122,126 142,118 156,132 148,152 126,152" fill="#2c7ab8" stroke="#8ed6ff" stroke-width="1.4"/>
         <text x="139" y="140" text-anchor="middle" font-size="10" font-weight="800" fill="#e6f7ff">鹼基</text>
         ${pentoseSugar(94, 174, "去氧核糖", "left")}
-        ${bond3D(112, 194, 198, 176, "single")}
         ${sphere(220, 174, 22, "O", "g-o", "#fff", 16)}
       `;
 
@@ -1415,24 +1513,24 @@
       }
 
       if (step > 0) {
-        out += bond3D(220, 108, 220, 152, "coord-a") + sphere(220, 82, 28, "Mg²⁺ A", "g-mga", "#152b3b", 13);
+        out += bond3D(220, 114, 220, 152, "coord-a") + sphere(220, 88, 28, "Mg²⁺ A", "g-mga", "#152b3b", 13);
       } else {
-        out += `<g opacity="0.42">${sphere(220, 82, 26, "Mg²⁺ A", "g-mga", "#152b3b", 12)}<text x="220" y="122" text-anchor="middle" font-size="11" fill="#9adbc4">還沒靠過來配位</text></g>`;
+        out += `<g opacity="0.42">${sphere(220, 88, 26, "Mg²⁺ A", "g-mga", "#152b3b", 12)}<text x="220" y="128" text-anchor="middle" font-size="11" fill="#9adbc4">還沒靠過來配位</text></g>`;
       }
 
       if (state.deep || step === 2) {
         out += `<circle cx="212" cy="204" r="3.6" fill="#ff73ad" filter="url(#glow-soft)"/><circle cx="226" cy="204" r="3.6" fill="#ff73ad" filter="url(#glow-soft)"/><text x="220" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffb8d1">孤對電子準備出擊</text>`;
       }
 
-      out += `<rect x="150" y="274" width="260" height="30" rx="15" fill="rgba(11,27,43,0.88)" stroke="#4e89a8"/><text x="280" y="294" text-anchor="middle" font-size="12.5" font-weight="800" fill="#bfe8ff">關鍵：Mg²⁺ 帶正電，不會直接抓走 H⁺！</text>`;
+      out += `<rect x="150" y="278" width="260" height="30" rx="15" fill="rgba(11,27,43,0.88)" stroke="#4e89a8"/><text x="280" y="298" text-anchor="middle" font-size="12.5" font-weight="800" fill="#bfe8ff">關鍵：Mg²⁺ 帶正電，不會直接抓走 H⁺！</text>`;
 
       if (state.hints) {
-        if (step === 0) out += hintTag(300, 212, "H 還緊緊黏在氧上", "#ffd966");
+        if (step === 0) out += hintTag(308, 218, "H 還緊緊黏在氧上", "#ffd966");
         if (step === 1) {
-          out += hintTag(340, 82, "拉住氧，讓 O–H 變鬆", "#6bf0c2");
-          out += hintTag(300, 212, "快要鬆開了！", "#ffd966");
+          out += hintTag(346, 88, "拉住氧，讓 O–H 變鬆", "#6bf0c2");
+          out += hintTag(308, 218, "快要鬆開了！", "#ffd966");
         }
-        if (step === 2) out += hintTag(346, 106, "質子移交給旁邊接受者", "#ff9cc5");
+        if (step === 2) out += hintTag(356, 102, "質子移交給旁邊接受者", "#ff9cc5");
       }
       return `<svg viewBox="0 0 560 350" role="img" aria-label="Mg²⁺ A 活化 3′-OH 與質子轉移示意圖">${svgDefs()}${out}</svg>`;
     }
@@ -1449,22 +1547,22 @@
       if (showHigh) {
         out += `<path d="M 74 226 C 156 226 176 58 286 58 C 396 58 416 254 510 254" fill="none" stroke="#ff6fa8" stroke-width="4.2" filter="url(#glow-soft)"/>
                 <circle cx="286" cy="58" r="6" fill="#ff6fa8"/>
-                <text x="286" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffb3d1">較高能障（過渡態較不穩定）</text>`;
+                <text x="286" y="40" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffb3d1">較高能障（過渡態較不穩定）</text>`;
       }
       if (showLow) {
         out += `<path d="M 74 226 C 156 226 184 144 286 144 C 388 144 416 254 510 254" fill="none" stroke="#4fe3b3" stroke-width="4.2" filter="url(#glow-soft)"/>
                 <circle cx="286" cy="144" r="6" fill="#4fe3b3"/>
-                <text x="286" y="130" text-anchor="middle" font-size="12.5" font-weight="800" fill="#9cf5d6">較低能障（聚合酶＋雙 Mg²⁺ 穩定過渡態）</text>`;
+                <text x="286" y="208" text-anchor="middle" font-size="11.8" font-weight="800" fill="#9cf5d6">較低能障（聚合酶＋雙 Mg²⁺ 穩定過渡態）</text>`;
       }
       if (showHigh && showLow) {
         out += `<line x1="286" y1="68" x2="286" y2="132" stroke="#ffd966" stroke-width="2.4" stroke-dasharray="4 3" marker-end="url(#arrow-mint)"/>
-                ${hintTag(396, 96, "穩定過渡態＝門檻變低！", "#ffd966")}`;
+                ${hintTag(404, 96, "穩定過渡態＝門檻變低！", "#ffd966")}`;
       }
       out += `
-        <rect x="78" y="236" width="96" height="24" rx="12" fill="rgba(72,168,232,0.2)" stroke="#5bb4ee"/>
-        <text x="126" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#bfe6ff">受質（起點）</text>
-        <rect x="414" y="218" width="96" height="24" rx="12" fill="rgba(79,227,179,0.2)" stroke="#4fe3b3"/>
-        <text x="462" y="234" text-anchor="middle" font-size="12" font-weight="700" fill="#b4f7e0">產物（終點）</text>
+        <rect x="78" y="238" width="96" height="24" rx="12" fill="rgba(72,168,232,0.2)" stroke="#5bb4ee"/>
+        <text x="126" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#bfe6ff">受質（起點）</text>
+        <rect x="418" y="257" width="96" height="22" rx="11" fill="rgba(16,60,48,0.92)" stroke="#4fe3b3"/>
+        <text x="466" y="272" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b4f7e0">產物（終點）</text>
       `;
       return `<svg viewBox="0 0 560 335" role="img" aria-label="催化降低活化自由能門檻概念圖">${svgDefs()}${out}</svg>`;
     }
@@ -1614,7 +1712,7 @@
       const dntpTransform = isNoB
         ? (outcome === "noB" ? "translate(16, -8) rotate(-11 330 190)" : "translate(22, 10) rotate(9 330 190)")
         : "translate(0, 0)";
-      const ppiShift = isOk ? "translate(16, -24)" : "translate(0, 0)";
+      const ppiShift = isOk ? "translate(20, -6)" : "translate(0, 0)";
 
       let out = `
         <!-- 酵素口袋 -->
@@ -1632,10 +1730,10 @@
         <!-- DNA 3' 五碳糖 -->
         <g>
           <path d="M 14 148 L 44 168" stroke="#53a4dc" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+          ${bond3D(94, 200, 136, 187, "single")}
           <polygon points="104,134 122,126 134,138 128,156 108,156" fill="#2c7ab8" stroke="#8ed6ff" stroke-width="1.4"/>
           <text x="119" y="146" text-anchor="middle" font-size="9.5" font-weight="800" fill="#e6f7ff">鹼基</text>
           ${pentoseSugar(76, 176, "去氧核糖", "left")}
-          ${bond3D(94, 200, 136, 187, "single")}
         </g>
 
         <!-- 3'-OH 區（缺 A 嘗試時加鎖與微震反彈回饋） -->
@@ -1735,6 +1833,451 @@
       }
 
       return `<svg viewBox="0 0 560 350" role="img" aria-label="拔零件破壞實驗互動 2.5D 示意圖">${svgDefs()}${out}</svg>`;
+    }
+
+    /* ========================
+       4.6 階段 3：顯微鏡變焦（1× → 100× → 10,000× → 1,000,000×）
+       ======================== */
+    function renderZoom25D() {
+      const z = state.zoomLevel;
+      const levels = [
+        { tag: "1×", label: "PCR 試管", x: 76 },
+        { tag: "100×", label: "DNA 引子", x: 208 },
+        { tag: "1萬×", label: "聚合酶手掌", x: 344 },
+        { tag: "100萬×", label: "原子核心", x: 482 }
+      ];
+
+      let out = `
+        <!-- 頂部顯微鏡變焦進度條 -->
+        <line x1="76" y1="26" x2="482" y2="26" stroke="#2c5975" stroke-width="3" stroke-linecap="round"/>
+        <line x1="76" y1="26" x2="${levels[z].x}" y2="26" stroke="#ff73ad" stroke-width="3.4" stroke-linecap="round"/>
+      `;
+      levels.forEach((lv, i) => {
+        const active = i === z;
+        const passed = i <= z;
+        out += `
+          <g class="slot-toggle" data-zoom-set="${i}" role="button" tabindex="0" aria-label="切換變焦倍率：${lv.tag} ${lv.label}">
+            <rect x="${lv.x - 60}" y="12" width="120" height="28" rx="14"
+                  fill="${active ? "#4a223b" : "#0b1f31"}"
+                  stroke="${active ? "#ff92be" : (passed ? "#5ec2e8" : "#38607a")}"
+                  stroke-width="${active ? 1.8 : 1.2}"/>
+            <text x="${lv.x}" y="29.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="${active ? "#ffffff" : (passed ? "#b8e6ff" : "#7fa5bf")}">${lv.tag} ${lv.label}</text>
+          </g>
+        `;
+      });
+
+      if (z === 0) {
+        // 1×：PCR 試管裡的一滴發光液體 ＋ 顯微放大圓鏡
+        out += `
+          <!-- 0.2 mL PCR 小試管 -->
+          <g filter="url(#sphere-shadow)">
+            <!-- 管蓋 -->
+            <rect x="86" y="70" width="84" height="12" rx="6" fill="#2c5a78" stroke="#7ec2e6" stroke-width="1.5"/>
+            <path d="M 170 76 Q 186 76 186 88 L 186 98" fill="none" stroke="#6aa9cc" stroke-width="3" stroke-linecap="round"/>
+            <!-- 管身 -->
+            <path d="M 94 82 L 162 82 L 162 178 C 162 222, 146 276, 128 286 C 110 276, 94 222, 94 178 Z"
+                  fill="rgba(160,220,255,0.12)" stroke="#8ad2f5" stroke-width="2.2"/>
+            <!-- 試管內 20 uL 發光反應液 -->
+            <path d="M 99 194 Q 128 202 157 194 C 154 232, 142 272, 128 281 C 114 272, 102 232, 99 194 Z"
+                  fill="rgba(72,188,245,0.34)" stroke="#62d2ff" stroke-width="1.4"/>
+            <ellipse cx="128" cy="194" rx="29" ry="5.5" fill="rgba(155,232,255,0.42)" stroke="#8fe2ff" stroke-width="1"/>
+            <!-- 液滴內微光粒子 -->
+            <circle cx="118" cy="226" r="3" fill="#4fd8a6" filter="url(#glow-soft)"/>
+            <circle cx="136" cy="238" r="2.6" fill="#ffd24c"/>
+            <circle cx="126" cy="254" r="2.8" fill="#ff77a9"/>
+            <circle cx="141" cy="216" r="2.4" fill="#8fd6ff"/>
+            <circle cx="115" cy="244" r="2.2" fill="#ffaa45"/>
+            <!-- 管身反光 -->
+            <line x1="104" y1="98" x2="104" y2="178" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.26"/>
+          </g>
+          <text x="128" y="302" text-anchor="middle" font-size="11.5" font-weight="800" fill="#a8ddf5">0.2 mL PCR 試管（20 µL 液滴）</text>
+
+          <!-- 從液滴連往放大圓鏡的虛線 -->
+          <line x1="146" y1="224" x2="294" y2="102" stroke="#62c4eb" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.72"/>
+          <line x1="142" y1="248" x2="306" y2="266" stroke="#62c4eb" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.72"/>
+
+          <!-- 右側顯微鏡視野圓圈 -->
+          <circle cx="378" cy="182" r="102" fill="rgba(12,34,54,0.86)" stroke="#5bc5ef" stroke-width="2.2" filter="url(#sphere-shadow)"/>
+          <circle cx="378" cy="182" r="95" fill="none" stroke="#366f92" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <text x="378" y="114" text-anchor="middle" font-size="11" font-weight="800" fill="#9de0ff">透明液滴裡的 5 大成員</text>
+
+          <!-- 5 種成分圖示整齊分佈在圓鏡內 -->
+          <rect x="304" y="126" width="148" height="24" rx="12" fill="rgba(72,168,232,0.22)" stroke="#5bb4ee"/>
+          <text x="378" y="142" text-anchor="middle" font-size="11" font-weight="800" fill="#cceeff">🧬 DNA 模板 ＋ 引子</text>
+
+          <rect x="292" y="158" width="172" height="24" rx="12" fill="rgba(255,210,76,0.2)" stroke="#ffd24c"/>
+          <text x="378" y="174" text-anchor="middle" font-size="10.8" font-weight="800" fill="#fff0b0">🧱 dNTP（A / T / C / G 磚塊）</text>
+
+          <rect x="302" y="190" width="152" height="24" rx="12" fill="rgba(79,216,166,0.2)" stroke="#4fd8a6"/>
+          <text x="378" y="206" text-anchor="middle" font-size="11" font-weight="800" fill="#bafce4">🟢 Mg²⁺ 催化小幫手</text>
+
+          <rect x="310" y="222" width="136" height="24" rx="12" fill="rgba(255,119,169,0.2)" stroke="#ff82b6"/>
+          <text x="378" y="238" text-anchor="middle" font-size="11" font-weight="800" fill="#ffd2e6">⚙️ DNA 聚合酶工廠</text>
+
+          ${hintTag(280, 326, "一滴液體藏著上億分子工廠！", "#ffd966")}
+        `;
+      } else if (z === 1) {
+        // 100×：雙股 DNA 打開 ＋ 引子對位露出 3′-OH ＋ 聚合酶靠過來
+        let basePairs = "";
+        const tB = ["G", "C", "A", "T", "G", "C", "A", "T"];
+        const pB = ["C", "G", "T", "A", "C"];
+        for (let i = 0; i < 8; i++) {
+          const x = 148 + i * 44;
+          basePairs += sphere(x, 114, 13, tB[i], "g-dna", "#fff", 11);
+          if (i < 5) {
+            basePairs += `<line x1="${x}" y1="128" x2="${x}" y2="152" stroke="#85d7ff" stroke-width="2" stroke-dasharray="3 3"/>`;
+            basePairs += sphere(x, 166, 13, pB[i], "g-mga", "#152b3b", 11);
+          }
+        }
+        out += `
+          <text x="280" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#9ed8f2">雙股 DNA 受熱分開後，短引子（Primer）先黏上目標段落</text>
+
+          <!-- 左邊還沒拆開的雙股 DNA 尾端 -->
+          <path d="M 30 140 C 56 108, 86 174, 112 134 C 122 118, 132 114, 148 114 L 478 114"
+                fill="none" stroke="#48a8e8" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M 30 140 C 56 174, 86 108, 112 152 C 134 196, 152 246, 224 252 L 478 252"
+                fill="none" stroke="#316f9e" stroke-width="4.5" stroke-linecap="round" opacity="0.62"/>
+          <text x="64" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#89bedb">解開的雙股 DNA</text>
+          <text x="454" y="242" text-anchor="middle" font-size="10.5" fill="#7aa6c4">另一條互補股（暫分開）</text>
+
+          <!-- 綠色引子骨架 -->
+          <line x1="138" y1="166" x2="342" y2="166" stroke="#39c996" stroke-width="5.5" stroke-linecap="round"/>
+          ${basePairs}
+
+          <!-- 引子 3'-OH 發光終點 -->
+          ${sphere(358, 166, 16, "OH", "g-o", "#fff", 11.5)}
+          <text x="358" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ff9cc5">3′-OH 起跑點！</text>
+          <text x="150" y="194" font-size="10.5" font-weight="800" fill="#8ef0cc">5′ 引子（Primer）</text>
+          <text x="148" y="92" font-size="10.5" font-weight="800" fill="#8fd6ff">3′ 模板股（Template） 5′</text>
+
+          <!-- 右方聚合酶＋雙鎂＋dNTP 進場準備停靠 -->
+          <path d="M 416 144 C 424 126, 514 126, 524 148 C 534 176, 524 212, 498 220 C 462 226, 422 222, 414 200 C 406 180, 408 158, 416 144 Z"
+                fill="url(#g-pocket)" stroke="#62b5d4" stroke-width="1.8" stroke-dasharray="5 4"/>
+          <text x="470" y="162" text-anchor="middle" font-size="11" font-weight="800" fill="#d2f1ff">DNA 聚合酶</text>
+          <text x="470" y="178" text-anchor="middle" font-size="10" fill="#9ed8f2">正準備停靠 3′-OH</text>
+          ${sphere(450, 200, 11, "Mg", "g-mga", "#152b3b", 9)}
+          ${sphere(490, 200, 11, "Mg", "g-mgb", "#152b3b", 9)}
+          <path d="M 408 170 L 382 167" fill="none" stroke="#ff73ad" stroke-width="2.6" marker-end="url(#arrow-pink)"/>
+
+          ${hintTag(280, 316, "引子 3′-OH 就是延伸起點", "#ff9cc5")}
+        `;
+      } else if (z === 2) {
+        // 10,000×：DNA 聚合酶手掌口袋（Palm / Fingers / Thumb）
+        out += `
+          <!-- 聚合酶右手大輪廓 -->
+          <path d="M 42 104 C 46 62, 178 52, 280 56 C 394 58, 514 66, 520 116 C 528 188, 514 274, 466 294 C 392 308, 168 308, 92 292 C 44 274, 36 168, 42 104 Z"
+                fill="url(#g-pocket)" stroke="#53a4c4" stroke-width="2" stroke-dasharray="6 4"/>
+
+          <!-- 三大結構區標籤 -->
+          <rect x="64" y="68" width="132" height="24" rx="12" fill="rgba(16,44,68,0.9)" stroke="#62b5d4"/>
+          <text x="130" y="84" text-anchor="middle" font-size="10.5" font-weight="800" fill="#bce6ff">👍 拇指區：抱緊 DNA</text>
+
+          <rect x="364" y="68" width="132" height="24" rx="12" fill="rgba(16,44,68,0.9)" stroke="#ffd24c"/>
+          <text x="430" y="84" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff0b3">🖐 手指區：夾進 dNTP</text>
+
+          <rect x="196" y="258" width="168" height="24" rx="12" fill="rgba(16,44,68,0.92)" stroke="#5ce6b8"/>
+          <text x="280" y="274" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b4fce2">🤚 手掌核心：Asp 固定雙 Mg²⁺</text>
+
+          <!-- 左邊伸進口袋的 DNA 雙股 -->
+          <line x1="16" y1="158" x2="188" y2="158" stroke="#48a8e8" stroke-width="6" stroke-linecap="round"/>
+          <line x1="16" y1="196" x2="188" y2="196" stroke="#39c996" stroke-width="6" stroke-linecap="round"/>
+          <line x1="62" y1="161" x2="62" y2="193" stroke="#85d7ff" stroke-width="2" stroke-dasharray="3 3"/>
+          <line x1="98" y1="161" x2="98" y2="193" stroke="#85d7ff" stroke-width="2" stroke-dasharray="3 3"/>
+          <line x1="134" y1="161" x2="134" y2="193" stroke="#85d7ff" stroke-width="2" stroke-dasharray="3 3"/>
+          <line x1="170" y1="161" x2="170" y2="193" stroke="#85d7ff" stroke-width="2" stroke-dasharray="3 3"/>
+          <text x="104" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="#9ed8f2">延伸中的 DNA 雙股</text>
+
+          <!-- 中央發光百萬倍聚焦框 -->
+          <rect x="196" y="114" width="230" height="126" rx="22" fill="rgba(255,106,160,0.09)" stroke="#ff82b6" stroke-width="1.8" stroke-dasharray="6 4"/>
+          <text x="311" y="132" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffb8d6">🔍 核心口袋（下一階再放大 100 倍！）</text>
+
+          <!-- 口袋內的微縮催化組合 -->
+          ${sphere(224, 196, 15, "3′-O", "g-o", "#fff", 10)}
+          ${bond3D(258, 162, 232, 184, "coord-a")}
+          ${bond3D(272, 162, 294, 184, "coord-a")}
+          ${bond3D(348, 162, 316, 184, "coord-b")}
+          ${bond3D(362, 162, 378, 184, "coord-b")}
+          ${sphere(264, 158, 17, "Mg A", "g-mga", "#152b3b", 10)}
+          ${sphere(356, 158, 17, "Mg B", "g-mgb", "#152b3b", 10)}
+          ${sphere(304, 196, 15, "Pα", "g-p", "#152b3b", 11)}
+          ${sphere(344, 196, 13, "Pβ", "g-p", "#152b3b", 10)}
+          ${sphere(382, 196, 13, "Pγ", "g-p", "#152b3b", 10)}
+
+          <!-- 右邊送進口袋的新 dNTP 方向箭頭 -->
+          <path d="M 484 196 L 434 196" fill="none" stroke="#ffd24c" stroke-width="3" marker-end="url(#arrow-pink)"/>
+          <text x="476" y="182" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffe694">新 dNTP 進站</text>
+
+          ${hintTag(280, 326, "聚合酶手掌抓住雙股與雙鎂", "#6bf0c2")}
+        `;
+      } else {
+        // 1,000,000×：原子與電子反應核心（無縫銜接第 02～06 關）
+        out += `
+          <path d="M 38 72 C 46 38, 514 38, 522 74 C 532 142, 524 268, 496 298 C 460 318, 100 318, 62 296 C 28 272, 28 134, 38 72 Z"
+                fill="url(#g-pocket)" stroke="#4c8c9c" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <text x="280" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9ed8f2">百萬倍特寫：3′-OH 孤對電子、Pα 部分正電與雙 Mg²⁺ 配位</text>
+
+          <!-- DNA 3' 五碳糖 -->
+          ${bond3D(102, 206, 150, 192, "single")}
+          ${pentoseSugar(82, 184, "去氧核糖", "left")}
+
+          <!-- 3'-O 與發光孤對電子 -->
+          ${sphere(166, 190, 18, "O", "g-o", "#fff", 14.5)}
+          ${bond3D(166, 208, 166, 236, "single")}
+          ${sphere(166, 248, 12, "H", "g-h", "#152b3b", 12)}
+          <circle cx="189" cy="184" r="3.4" fill="#ff74ad" filter="url(#glow-soft)"/>
+          <circle cx="189" cy="195" r="3.4" fill="#ff74ad" filter="url(#glow-soft)"/>
+          <text x="218" y="226" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffb8d6">孤對電子瞄準 Pα</text>
+
+          <!-- 進攻方向虛線箭頭 -->
+          <path d="M 196 189 Q 230 162 256 185" fill="none" stroke="#ff73ad" stroke-width="2.8" stroke-dasharray="5 3" marker-end="url(#arrow-pink)"/>
+
+          <!-- dNTP 三磷酸核心 -->
+          ${bond3D(276, 190, 326, 190, "single")}
+          ${bond3D(326, 190, 390, 190, "single")}
+          ${bond3D(390, 190, 456, 190, "single")}
+          ${bond3D(276, 172, 276, 148, "double")}
+          ${sphere(276, 190, 20, "Pα", "g-p", "#152b3b", 14)}
+          ${sphere(276, 140, 11.5, "O", "g-o", "#fff", 10.5)}
+          <text x="298" y="176" font-size="11.5" font-weight="900" fill="#ffe680">δ⁺</text>
+          ${sphere(326, 190, 11, "O", "g-o", "#fff", 10)}
+          ${sphere(376, 190, 18, "Pβ", "g-p", "#152b3b", 13)}
+          ${sphere(422, 190, 11, "O", "g-o", "#fff", 10)}
+          ${sphere(468, 190, 18, "Pγ", "g-p", "#152b3b", 13)}
+          <text x="422" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd499">β＋γ 之後會當 PPi 離場</text>
+
+          <!-- 雙 Mg²⁺ 與配位虛線 -->
+          ${bond3D(214, 122, 174, 174, "coord-a")}
+          ${bond3D(230, 120, 266, 136, "coord-a")}
+          ${sphere(220, 104, 23, "Mg²⁺ A", "g-mga", "#152b3b", 11.5)}
+
+          ${bond3D(362, 110, 288, 136, "coord-b")}
+          ${bond3D(376, 124, 376, 170, "coord-b")}
+          ${bond3D(394, 116, 462, 170, "coord-b")}
+          ${sphere(378, 102, 23, "Mg²⁺ B", "g-mgb", "#152b3b", 11.5)}
+
+          ${hintTag(280, 326, "這就是百萬倍的催化舞台！", "#ffd966")}
+        `;
+      }
+
+      return `<svg viewBox="0 0 560 350" role="img" aria-label="顯微鏡變焦四階示意圖">${svgDefs()}${out}</svg>`;
+    }
+
+    /* ========================
+       4.7 階段 4：排錯小診所（救救這管 qPCR）
+       ======================== */
+    function getClinicStatus() {
+      const { clinicMg: mg, clinicEdta: edta } = state;
+      if (edta === 2) {
+        return {
+          code: "edta_high",
+          ok: false,
+          curveType: "flat",
+          hint: "EDTA 大鉗子夾走了游離鎂！",
+          hintColor: "#9ec8e2"
+        };
+      }
+      if (edta === 1) {
+        return {
+          code: "edta_mid",
+          ok: false,
+          curveType: "late",
+          hint: "游離鎂部分被夾走，起跳變晚",
+          hintColor: "#ffd966"
+        };
+      }
+      if (mg === 0) {
+        return {
+          code: "mg_low",
+          ok: false,
+          curveType: "flat",
+          hint: "雙鎂缺席，聚合酶停工",
+          hintColor: "#ff9cc5"
+        };
+      }
+      if (mg === 2) {
+        return {
+          code: "mg_high",
+          ok: false,
+          curveType: "nonspec",
+          hint: "鎂太多硬壓錯配黏住！",
+          hintColor: "#ffb857"
+        };
+      }
+      return {
+        code: "healthy",
+        ok: true,
+        curveType: "healthy",
+        hint: "配方黃金平衡！快按重跑驗證",
+        hintColor: "#6bf0c2"
+      };
+    }
+
+    function loadClinicCase(idx) {
+      const c = CLINIC_CASES[idx];
+      if (!c) return;
+      state.clinicCase = idx;
+      state.clinicMg = c.initMg;
+      state.clinicEdta = c.initEdta;
+      state.clinicRan = false;
+      state.activeHint = null;
+    }
+
+    function renderClinicDual() {
+      const c = CLINIC_CASES[state.clinicCase];
+      const st = getClinicStatus();
+      const solvedNow = state.clinicRan && st.ok;
+      const totalSolved = state.clinicSolved.length;
+
+      // 左畫面：試管分子診斷顯微圖
+      let left = `
+        <!-- 頂部病例標題與搶救進度 -->
+        <rect x="16" y="10" width="388" height="28" rx="14" fill="rgba(16,42,64,0.9)" stroke="${solvedNow ? "#4fe3b3" : "#5394b8"}" stroke-width="1.4"/>
+        <text x="210" y="28.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="${solvedNow ? "#b8fce4" : "#d0eeff"}">🩺 ${c.name}</text>
+        <rect x="414" y="10" width="130" height="28" rx="14" fill="${totalSolved === 3 ? "rgba(40,140,104,0.36)" : "rgba(10,28,44,0.88)"}" stroke="${totalSolved === 3 ? "#4fe3b3" : "#ffd966"}" stroke-width="1.4"/>
+        <text x="479" y="28.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="${totalSolved === 3 ? "#b8fce4" : "#ffe694"}">${totalSolved === 3 ? "🏆 已救回 3/3 管" : `已救回 ${totalSolved} / 3 管`}</text>
+      `;
+
+      // 試管分子剖面外框
+      left += `
+        <rect x="20" y="50" width="520" height="224" rx="22" fill="url(#g-pocket)" stroke="${solvedNow ? "#4fe3b3" : "#4a84a2"}" stroke-width="1.6" stroke-dasharray="6 4"/>
+      `;
+
+      if (st.code === "edta_high" || st.code === "edta_mid") {
+        // EDTA 殘留螯合搶鎂畫面
+        const isHigh = st.code === "edta_high";
+        left += `
+          <text x="150" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#bce6ff">DNA 聚合酶活性口袋</text>
+          <rect x="42" y="90" width="216" height="162" rx="18" fill="rgba(8,22,36,0.72)" stroke="${isHigh ? "#ff7ba5" : "#ffd966"}" stroke-width="1.6"/>
+          <circle cx="108" cy="154" r="30" fill="${isHigh ? "rgba(255,92,138,0.12)" : "rgba(79,216,166,0.22)"}" stroke="${isHigh ? "#ff7ba5" : "#4fd8a6"}" stroke-width="2" stroke-dasharray="${isHigh ? "5 4" : "none"}"/>
+          <text x="108" y="150" text-anchor="middle" font-size="10" font-weight="800" fill="${isHigh ? "#ffb8d1" : "#b8fce4"}">${isHigh ? "缺 Mg²⁺" : "Mg²⁺ A"}</text>
+          ${isHigh ? `<text x="108" y="165" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffb8d1">A 插槽</text>` : `<text x="108" y="165" text-anchor="middle" font-size="9.5" fill="#9cf5d6">勉強在位</text>`}
+          <circle cx="192" cy="154" r="30" fill="rgba(255,184,87,0.12)" stroke="#ffb857" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="192" y="150" text-anchor="middle" font-size="10" font-weight="800" fill="#ffd9a0">缺 Mg²⁺</text>
+          <text x="192" y="165" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffd9a0">B 插槽</text>
+          <text x="150" y="218" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isHigh ? "#ff9cc5" : "#ffe08a"}">${isHigh ? "⛔ 游離鎂被搶光，無法啟動！" : "⚠️ 游離鎂仍不足，催化很慢"}</text>
+          <text x="150" y="238" text-anchor="middle" font-size="10" fill="#9bc5de">（即使管內總 MgCl₂ 是標準量）</text>
+
+          <!-- 右側 EDTA 螯合籠 -->
+          <text x="410" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="#d4ecff">🧲 殘留 EDTA 螯合大鉗子</text>
+          <rect x="302" y="90" width="216" height="162" rx="18" fill="rgba(42,68,88,0.82)" stroke="#9ec2d9" stroke-width="1.8" stroke-dasharray="6 3"/>
+          <circle cx="364" cy="154" r="26" fill="none" stroke="#c0dff2" stroke-width="2.4" stroke-dasharray="7 4"/>
+          ${sphere(364, 154, 18, "Mg²⁺", "g-edta", "#fff", 11)}
+          ${isHigh ? `
+            <circle cx="456" cy="154" r="26" fill="none" stroke="#c0dff2" stroke-width="2.4" stroke-dasharray="7 4"/>
+            ${sphere(456, 154, 18, "Mg²⁺", "g-edta", "#fff", 11)}
+          ` : `
+            <text x="456" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#9cc2da">已洗掉一半</text>
+          `}
+          <text x="410" y="218" text-anchor="middle" font-size="11.5" font-weight="800" fill="#d8f0ff">${isHigh ? "紫頭管殘留 EDTA 鎖死 Mg²⁺" : "仍有少量 EDTA 殘留"}</text>
+          <text x="410" y="238" text-anchor="middle" font-size="10" fill="#a8d0e8">點下方「🧼 清洗 EDTA」</text>
+        `;
+      } else if (st.code === "mg_low") {
+        // 漏加 MgCl₂ 雙插槽全空
+        left += `
+          <text x="280" y="78" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffb8d1">活性中心掃描：Mg²⁺ 濃度嚴重不足！</text>
+          <rect x="86" y="94" width="388" height="158" rx="18" fill="rgba(8,22,36,0.74)" stroke="#ff7ba5" stroke-width="1.6"/>
+          <circle cx="212" cy="152" r="34" fill="rgba(255,92,138,0.12)" stroke="#ff7ba5" stroke-width="2.2" stroke-dasharray="6 4"/>
+          <text x="212" y="148" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffb8d1">空槽</text>
+          <text x="212" y="164" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffd2e6">Mg²⁺ A</text>
+          <circle cx="348" cy="152" r="34" fill="rgba(255,184,87,0.12)" stroke="#ffb857" stroke-width="2.2" stroke-dasharray="6 4"/>
+          <text x="348" y="148" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffd9a0">空槽</text>
+          <text x="348" y="164" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffe4ba">Mg²⁺ B</text>
+          <text x="280" y="216" text-anchor="middle" font-size="12" font-weight="800" fill="#ffd0e2">🔒 3′-OH 無法活化、dNTP 無法定位</text>
+          <text x="280" y="236" text-anchor="middle" font-size="10.5" fill="#9bc5de">試著把下方 Mg²⁺ 調成「適中（標準）」！</text>
+        `;
+      } else if (st.code === "mg_high") {
+        // Mg²⁺ 過高硬壓錯配
+        left += `
+          <text x="280" y="78" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffd494">活性現場警報：過量 Mg²⁺ 屏蔽排斥，把錯配也硬黏住！</text>
+          <!-- 模板與錯配引子被一堆橘色 Mg 硬壓 -->
+          <line x1="74" y1="130" x2="486" y2="130" stroke="#48a8e8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="74" y1="176" x2="486" y2="176" stroke="#ff9257" stroke-width="5" stroke-linecap="round"/>
+          ${[122, 186, 250, 314, 378, 442].map((x, i) => `
+            <line x1="${x}" y1="142" x2="${x}" y2="164" stroke="${i === 4 ? "#ff73ad" : "#85d7ff"}" stroke-width="2" stroke-dasharray="3 3"/>
+            ${sphere(x, 130, 12.5, ["C","G","T","A","G","T"][i], "g-dna", "#fff", 11)}
+            ${sphere(x, 176, 12.5, ["G","C","A","T","T","A"][i], i === 4 ? "g-o" : "g-mga", i === 4 ? "#fff" : "#152b3b", 11)}
+          `).join("")}
+          ${[[154,153],[282,153],[346,153],[410,153],[468,153]].map(([mx,my]) => sphere(mx, my, 10.5, "Mg", "g-mgb", "#152b3b", 8.5)).join("")}
+          <rect x="148" y="210" width="264" height="36" rx="14" fill="rgba(110,48,22,0.85)" stroke="#ffb857"/>
+          <text x="280" y="226" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffe0b0">⚠️ 連 G–T 錯配都被過多 Mg²⁺ 強行黏住</text>
+          <text x="280" y="241" text-anchor="middle" font-size="10" fill="#ffd2e6">導致右邊曲線長出額外的粉紅非專一訊號！</text>
+        `;
+      } else {
+        // 黃金平衡狀態
+        left += `
+          <text x="280" y="78" text-anchor="middle" font-size="12.5" font-weight="800" fill="#a8fce0">✨ 分子現場完美：無殘留 EDTA、雙 Mg²⁺ 剛剛到位！</text>
+          <rect x="46" y="96" width="220" height="154" rx="18" fill="rgba(20,74,58,0.45)" stroke="#4fe3b3" stroke-width="1.6"/>
+          <text x="156" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b8fce4">活性中心雙鎂就位</text>
+          ${sphere(112, 166, 22, "Mg²⁺ A", "g-mga", "#152b3b", 11)}
+          ${sphere(200, 166, 22, "Mg²⁺ B", "g-mgb", "#152b3b", 11)}
+          <text x="156" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#d0fff0">催化順暢、無螯合抑制</text>
+
+          <rect x="292" y="96" width="222" height="154" rx="18" fill="rgba(18,56,82,0.55)" stroke="#5bc5ef" stroke-width="1.6"/>
+          <text x="403" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="#cceeff">專一性把關完美</text>
+          <line x1="322" y1="154" x2="484" y2="154" stroke="#48a8e8" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="322" y1="184" x2="484" y2="184" stroke="#4fe3b3" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="403" y="173" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b8fce4">正確引子穩穩延長</text>
+          <text x="403" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd2e6">錯配引子乖乖彈開 ✓</text>
+        `;
+      }
+
+      left += hintTag(280, 298, st.hint, st.hintColor);
+
+      // 右畫面：即時 qPCR 曲線儀表
+      let curveMarkup = "";
+      let statusPill = "";
+      if (st.curveType === "flat") {
+        curveMarkup = `<path d="M 62 210 L 510 209" fill="none" stroke="#85a6be" stroke-width="3.6" stroke-dasharray="7 5"/>`;
+        statusPill = `
+          <rect x="180" y="92" width="220" height="32" rx="16" fill="rgba(110,28,58,0.88)" stroke="#ff7ba5" stroke-width="1.5"/>
+          <text x="290" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#ffd2e6">⛔ 無明顯擴增（曲線躺平）</text>
+        `;
+      } else if (st.curveType === "late") {
+        curveMarkup = `<path d="M 62 212 C 260 212 346 208 408 182 S 466 132 510 124" fill="none" stroke="#ffd966" stroke-width="3.8" filter="url(#glow-soft)"/>`;
+        statusPill = `
+          <rect x="166" y="72" width="248" height="32" rx="16" fill="rgba(102,70,18,0.88)" stroke="#ffd966" stroke-width="1.5"/>
+          <text x="290" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#fff0b3">⚠️ 起跳嚴重延遲（殘留抑制）</text>
+        `;
+      } else if (st.curveType === "nonspec") {
+        curveMarkup = `
+          <path d="M 62 212 C 128 212 184 206 230 158 S 308 58 510 56" fill="none" stroke="#4fe3b3" stroke-width="4" filter="url(#glow-soft)"/>
+          <path d="M 62 212 C 204 212 266 204 320 168 S 406 116 510 112" fill="none" stroke="#ff6fa8" stroke-width="3.4" stroke-dasharray="7 5"/>
+        `;
+        statusPill = `
+          <rect x="276" y="132" width="186" height="30" rx="15" fill="rgba(110,28,58,0.9)" stroke="#ff7dad" stroke-width="1.4"/>
+          <text x="369" y="151" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffd0e3">⚠️ 冒出粉紅非專一雜訊</text>
+        `;
+      } else {
+        curveMarkup = `<path d="M 62 212 C 120 212 164 206 212 162 S 282 48 510 46" fill="none" stroke="#4fe3b3" stroke-width="4.4" filter="url(#glow-soft)"/>`;
+        statusPill = solvedNow
+          ? `<rect x="166" y="118" width="260" height="36" rx="18" fill="rgba(24,108,80,0.94)" stroke="#4fe3b3" stroke-width="2" filter="url(#glow-soft)"/>
+             <text x="296" y="141" text-anchor="middle" font-size="13" font-weight="900" fill="#d8fff0">✅ 搶救成功！標準專一曲線！</text>`
+          : `<rect x="174" y="122" width="244" height="32" rx="16" fill="rgba(16,56,80,0.92)" stroke="#6bf0c2" stroke-width="1.5"/>
+             <text x="296" y="142" text-anchor="middle" font-size="12" font-weight="800" fill="#b8fce4">💡 看起來正常了！按「▶ 重跑」驗收</text>`;
+      }
+
+      const right = `
+        <svg viewBox="0 0 560 280" role="img" aria-label="排錯小診所 qPCR 螢光曲線監測示意圖">
+          ${svgDefs()}
+          <text x="280" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#b7daf0">qPCR 即時螢光監測（${state.clinicRan ? "已重跑結果" : "目前異常預覽"}）</text>
+          <line x1="60" y1="38" x2="60" y2="216" stroke="#7fb2cf" stroke-width="2.2"/>
+          <line x1="60" y1="216" x2="520" y2="216" stroke="#7fb2cf" stroke-width="2.2"/>
+          <line x1="62" y1="168" x2="514" y2="168" stroke="#3c6682" stroke-width="1.3" stroke-dasharray="4 4"/>
+          <text x="514" y="162" text-anchor="end" font-size="10" fill="#7aa6c4">閾值線</text>
+          <text x="290" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#9bc5de">循環進程（Cycles）</text>
+          <text x="22" y="130" text-anchor="middle" transform="rotate(-90 22 130)" font-size="12" font-weight="700" fill="#9bc5de">相對螢光</text>
+          ${curveMarkup}
+          ${statusPill}
+          <text x="290" y="264" text-anchor="middle" font-size="11" fill="#89aec6">※ 定性教學示意曲線，實務仍須依檢測試劑與實驗驗證判讀</text>
+        </svg>
+      `;
+
+      return `
+        <div class="dual-visual">
+          <div class="dual-pane"><svg viewBox="0 0 560 322" role="img" aria-label="排錯小診所分子診斷示意圖">${svgDefs()}${left}</svg></div>
+          <div class="dual-pane">${right}</div>
+        </div>
+      `;
     }
 
     /* ========================
@@ -1849,12 +2392,12 @@
       const W = rect.width, H = rect.height;
       ctx.clearRect(0, 0, W, H);
 
-      const targetStep = state.page === 0 ? 0 : state.step;
+      const targetStep = state.page === PAGE.ROLES ? 0 : state.step;
       state.animStepVal += (targetStep - state.animStepVal) * 0.14;
       if (Math.abs(targetStep - state.animStepVal) < 0.004) state.animStepVal = targetStep;
       if (state.autoSpin) state.rotY += 0.008;
 
-      const isAct = state.page === 1;
+      const isAct = state.page === PAGE.ACTIVATE;
       const scene = buildScene3D(state.animStepVal, isAct);
       const cosY = Math.cos(state.rotY), sinY = Math.sin(state.rotY);
       const cosX = Math.cos(state.rotX), sinX = Math.sin(state.rotX);
@@ -1876,10 +2419,10 @@
         return item;
       });
 
-      const focusRole = state.page === 0 ? ROLES[state.role].id : null;
+      const focusRole = state.page === PAGE.ROLES ? ROLES[state.role].id : null;
       const isDim = a => {
         if (focusRole) return a.role !== focusRole;
-        if (state.page === 3) {
+        if (state.page === PAGE.METALS) {
           if (state.metalFocus === 0) return a.role === "mgb";
           if (state.metalFocus === 1) return a.role === "mga" || a.role === "oh";
         }
@@ -1964,7 +2507,7 @@
     function start3DLoop() {
       cancelAnimationFrame(state.rafId);
       const tick = () => {
-        if (!state.view3d || state.page > 3) return;
+        if (!state.view3d || state.page < PAGE.ROLES || state.page > PAGE.METALS) return;
         draw3DCanvas();
         state.rafId = requestAnimationFrame(tick);
       };
@@ -2011,7 +2554,7 @@
             state.picked3d = hit.id;
             const rIdx = ROLES.findIndex(r => r.id === hit.role);
             if (rIdx >= 0) {
-              if (state.page === 0) {
+              if (state.page === PAGE.ROLES) {
                 state.role = rIdx;
                 state.activeHint = null;
               } else {
@@ -2036,11 +2579,45 @@
        ======================== */
     function getMainDuckSpeech() {
       switch (state.page) {
-        case 0: {
+        case PAGE.ZOOM: {
+          const z = state.zoomLevel;
+          const deep = [
+            "標準 20 µL qPCR 反應液包含模板 DNA、引子、dNTP、耐熱 DNA 聚合酶（如 Taq）、反應緩衝液與適量 Mg²⁺ 離子。",
+            "本單元以 1× → 100× → 10,000× → 1,000,000× 的概念倍率建立空間尺度感，非真實光學或電子顯微鏡倍率比例。"
+          ];
+          const s = [
+            {
+              mood: "happy", badge: "1× · PCR 試管液滴",
+              lead: "歡迎來到 qPCR 分子探索實驗室！這是一管 20 µL 看似透明的 PCR 反應液。",
+              sub: "其實這一小滴裡同時裝著上億個分子工廠！按下方「放大一階 🔍」或拉動滑桿，一起鑽進試管裡看看！",
+              takeaway: "透明試管液滴裡藏著完整擴增系統"
+            },
+            {
+              mood: "spark", badge: "100× · 雙股 DNA 與引子",
+              lead: "放大 100 倍！受熱分開的 DNA 單股模板上，綠色引子（Primer）精準黏上目標段落。",
+              sub: "注意右端發亮的粉紅 3′-OH——DNA 聚合酶正帶著雙 Mg²⁺ 靠過來，準備從那裡開始延長！",
+              takeaway: "引子黏合後露出 3′-OH，聚合酶在此起跑"
+            },
+            {
+              mood: "spark", badge: "10,000× · 聚合酶手掌口袋",
+              lead: "再放大到 10,000 倍！我們直接鑽進 DNA 聚合酶像「右手」一樣的活性口袋！",
+              sub: "拇指抱穩 DNA、手指夾進新 dNTP，手掌核心區用保守 Asp 殘基把兩顆 Mg²⁺ 固定在最精準的位置。",
+              takeaway: "聚合酶手掌區＝雙金屬催化核心工作台"
+            },
+            {
+              mood: "cheer", badge: "1,000,000× · 原子與電子核心",
+              lead: "抵達百萬倍原子舞台！這裡就是 3′-OH 孤對電子、Pα 部分正電與雙 Mg²⁺ 交鋒的現場。",
+              sub: "準備好了嗎？按右下角「下一關 ▶」，我們正式認識舞台上的每一位主角！",
+              takeaway: "百萬倍尺度看見電子流向與雙金屬配位"
+            }
+          ][z];
+          return { ...s, deep };
+        }
+        case PAGE.ROLES: {
           const r = ROLES[state.role];
           return { mood: r.mood, badge: `角色：${r.name}`, lead: r.lead, sub: r.sub, takeaway: r.takeaway, deep: r.deep };
         }
-        case 1: {
+        case PAGE.ACTIVATE: {
           const s = [
             { mood: "curious", badge: "步驟 1／3 · 尚未活化", lead: "3′-OH 上的小氫（H）還黏得緊緊的，氧原子還不好出手。", sub: "按下方「下一步」，看看 Mg²⁺ A 靠過來會發生什麼事！", takeaway: "未去質子化前，3′-OH 還不夠活躍" },
             { mood: "spark",   badge: "步驟 2／3 · Mg²⁺ A 配位", lead: "薄荷綠 Mg²⁺ A 靠近跟氧配位啦！O–H 之間的拉力馬上變鬆。", sub: "記得喔：Mg²⁺ 帶正電，它幫忙鬆開，不會把 H⁺ 抓在自己身上。", takeaway: "Mg²⁺ A 當路易斯酸，拉低 3′-OH 的 pKa" },
@@ -2048,7 +2625,7 @@
           ][state.step];
           return { ...s, deep: ["Mg²⁺ 屬路易斯酸，與 3′-OH 配位有助降低其 pKa 並穩定電荷分布。", "質子接受者（如水分子或附近殘基）與轉移時序隨聚合酶種類不同，不代表必有游離 O⁻ 中間體。"] };
         }
-        case 2: {
+        case PAGE.ATTACK: {
           const s = [
             { mood: "curious", badge: "步驟 1／3 · 鎖定 Pα", lead: "磷酸整體雖帶負電，但 Pα 中心藏著一點部分正電（δ⁺）！", sub: "帶孤對電子的 3′-O 剛好瞄準 Pα，準備出手建立新鍵。", takeaway: "P–O 鍵極性讓 Pα 中心帶部分正電 δ⁺" },
             { mood: "spark",   badge: "步驟 2／3 · 電子對進攻", lead: "看那道粉紅彎箭頭！氧的孤對電子流向 Pα，同時 Pα–Oβ 開始斷裂。", sub: "彎箭頭表示「電子對重新分布」，不是整顆氧原子飛過去撞人喔！", takeaway: "親核攻擊：新鍵形成與舊鍵斷裂同步耦合" },
@@ -2056,7 +2633,7 @@
           ][state.step];
           return { ...s, deep: ["親核攻擊（Nucleophilic attack）需要活性中心精確的直線幾何排列。", "彎箭頭為化學記號，用來表示電子對的轉移方向與鍵結重組。"] };
         }
-        case 3: {
+        case PAGE.METALS: {
           const deep = ["經典雙金屬離子催化機制見於多數 DNA 聚合酶。", "部分時間解析晶體學研究亦觀察到第三金屬離子參與，細節依酵素種類仍有討論。"];
           if (state.metalFocus === 0) return { mood: "spark", badge: "聚焦 Mg²⁺ A", lead: "左邊 Mg²⁺ A 專攻活化 3′-OH，幫忙鬆開小氫、拉近氧與 Pα！", sub: "少了它，3′-OH 會卡在起跑線動不了。", takeaway: "Mg²⁺ A 主管 3′-OH 活化與對位", deep };
           if (state.metalFocus === 1) return { mood: "happy", badge: "聚焦 Mg²⁺ B", lead: "右邊 Mg²⁺ B 像三爪夾扶穩 α、β、γ 三磷酸，最後還護送 PPi 離場！", sub: "同時中和三磷酸的負電排斥，讓 Pα 乖乖對準。", takeaway: "Mg²⁺ B 主管三磷酸定位與送走 PPi", deep };
@@ -2067,7 +2644,7 @@
           ][state.step];
           return { ...s, deep };
         }
-        case 4: {
+        case PAGE.KNOCKOUT: {
           const deep = [
             "此互動實驗用來對照經典雙金屬模型中 Metal A（活化 3′-OH）、Metal B（受質定位與 PPi 離去）與螯合劑 EDTA 的不同影響。",
             "實務上臨床採血紫頭管（EDTA 抗凝管）檢體若未充分純化移除 EDTA，游離 Mg²⁺ 不足常會導致 PCR 抑制。"
@@ -2121,7 +2698,7 @@
           }
           return { ...chosen, deep };
         }
-        case 5: {
+        case PAGE.ENERGY: {
           const s = [
             { mood: "uhoh",  badge: "無催化高能障", lead: "哇，這座山好高！沒有聚合酶跟雙鎂穩定過渡態，分子很難爬過去。", sub: "高能障代表反應速率極慢，實驗時間內幾乎看不到延伸。", takeaway: "過渡態不穩定 → 活化自由能高" },
             { mood: "cheer", badge: "雙鎂催化低能障", lead: "矮了一大截！催化劑開了一條好爬的山路，讓反應輕鬆跨過去。", sub: "記得喔：起點和終點高度沒變，催化不是另外塞燃料給反應！", takeaway: "催化＝穩定過渡態、降低能障" },
@@ -2129,7 +2706,7 @@
           ][state.curve];
           return { ...s, deep: ["此圖起點與終點相同，僅為說明催化降低活化自由能（ΔG‡）的教學概念圖。", "不代表實際各步驟自由能數值，也非有無 Mg²⁺ 的實測動力學比較。"] };
         }
-        case 6: {
+        case PAGE.CONC: {
           const s = [
             { mood: "uhoh",  badge: "相對 Mg²⁺：偏低", lead: "鎂太少啦！雖然錯配不會亂黏，但連正確反應也缺幫手、起跳變慢。", sub: "把下方滑桿拉到「適中」，看看擴增與專一性的黃金平衡！", takeaway: "鎂不足 → 催化受限、產量可能掉下來" },
             { mood: "cheer", badge: "相對 Mg²⁺：適中", lead: "剛剛好！正確配對穩穩擴增，錯配的 3′ 尾巴翹起來黏不住！", sub: "每套 PCR／qPCR 配方都在找這段甜蜜點。", takeaway: "適中濃度兼顧擴增效率與引子專一性" },
@@ -2137,7 +2714,7 @@
           ][state.mg];
           return { ...s, deep: ["不同聚合酶、緩衝液、引子與檢體都會影響最佳 Mg²⁺ 濃度；本圖為定性教學，不預測 Ct 或推薦配方。", "粉紅虛線示意可能的非專一訊號（如染劑法偵測之雙股 DNA）；探針法未必出現相同曲線，實際判讀仍依檢測化學與驗證為準。"] };
         }
-        case 7: {
+        case PAGE.POOL: {
           const f = 12 - state.dntp * 2 - state.edta * 2;
           return {
             mood: f <= 4 ? "uhoh" : (f >= 8 ? "cheer" : "happy"),
@@ -2147,6 +2724,73 @@
             takeaway: "Mg–dNTP 是正常受質；EDTA 會搶走可用鎂",
             deep: ["PPi、DNA 骨架與緩衝液配體也會影響鎂離子分布。", "本模型採固定 12 顆粒子做定性分配示意，未納入結合常數、化學平衡與溫度效應。"]
           };
+        }
+        case PAGE.CLINIC: {
+          const st = getClinicStatus();
+          const solvedAll = state.clinicSolved.length === 3;
+          const deep = [
+            "實務 qPCR 排錯常須同步檢視內控（IC）、熔解曲線／探針專一性、萃取純化品質與反應緩衝液中 Mg²⁺ 濃度。",
+            "本小診所聚焦『Mg²⁺ 不足、Mg²⁺ 過高、EDTA 殘留螯合』三種經典分子機制情境，協助將前九關概念轉化為排錯直覺。"
+          ];
+          if (state.clinicRan && st.ok) {
+            return {
+              mood: "cheer",
+              badge: solvedAll ? "🏆 診所全破 · 3／3 管" : `✅ 搶救成功 · ${state.clinicSolved.length}／3 管`,
+              lead: solvedAll
+                ? "太神啦！3 管異常 qPCR 全部被你精準救回，你已經是貨真價實的分子排錯大師！"
+                : `漂亮！${CLINIC_CASES[state.clinicCase].short} 搶救成功，標準 S 形曲線回來囉！`,
+              sub: solvedAll
+                ? "從 1× 試管一路放大到百萬倍原子、再回到臨床排錯，恭喜你走完這趟完整分子旅程！"
+                : "點下方切換下一個病例，繼續幫下一管 qPCR 找出病因吧！",
+              takeaway: solvedAll ? "10 關全部通關！分子機制到排錯一氣呵成" : "對症下藥 → 恢復標準專一擴增曲線",
+              deep
+            };
+          }
+          if (state.clinicRan && !st.ok) {
+            if (st.code === "edta_high" || st.code === "edta_mid") {
+              return {
+                mood: "uhoh", badge: `🧲 還沒治好 · ${state.clinicSolved.length}／3 管`,
+                lead: state.clinicMg === 2
+                  ? "單靠狂加 Mg²⁺ 治標不治本！管裡還有殘留 EDTA 在搶鎂，先把 EDTA 洗乾淨並維持標準 Mg²⁺ 才最穩！"
+                  : "重跑還是被抑制！看左邊的銀藍大鉗子——紫頭管殘留的 EDTA 還在鎖住游離 Mg²⁺ 喔！",
+                sub: "點下方「🧼 洗淨殘留 EDTA」，等 EDTA 歸零後再按「▶ 重跑這管 qPCR！」",
+                takeaway: "先清除螯合抑制物（EDTA），再確認標準 Mg²⁺",
+                deep
+              };
+            }
+            if (st.code === "mg_low") {
+              return {
+                mood: "uhoh", badge: `⛔ 曲線仍躺平 · ${state.clinicSolved.length}／3 管`,
+                lead: "重跑還是整條躺平！聚合酶活性中心沒有足夠 Mg²⁺，3′-OH 與三磷酸完全動不了。",
+                sub: "把下方 Mg²⁺ 滑桿拉到「適中（標準）」，再按「▶ 重跑這管 qPCR！」",
+                takeaway: "補回標準濃度 Mg²⁺ 才能啟動雙金屬催化",
+                deep
+              };
+            }
+            return {
+              mood: "uhoh", badge: `⚠️ 雜訊還在 · ${state.clinicSolved.length}／3 管`,
+              lead: "重跑還是冒出粉紅非專一雜訊！Mg²⁺ 濃度太高把錯配引子也硬壓黏住了。",
+              sub: "把下方 Mg²⁺ 滑桿降回「適中（標準）」，再按「▶ 重跑這管 qPCR！」",
+              takeaway: "調降過高 Mg²⁺，恢復引子專一性",
+              deep
+            };
+          }
+          // 尚未按重跑：顯示目前病例開場／已調對待驗收
+          if (st.ok) {
+            return {
+              mood: "spark", badge: `💡 處方就緒 · ${state.clinicSolved.length}／3 管`,
+              lead: "嗯～左邊的分子現場看起來恢復正常了！沒有 EDTA 干擾，雙 Mg²⁺ 也剛剛好！",
+              sub: "快按下「▶ 重跑這管 qPCR！」，親眼驗收曲線有沒有復活吧！",
+              takeaway: "調好配方後按「▶ 重跑」完成驗收",
+              deep
+            };
+          }
+          const intros = [
+            { mood: "curious", badge: `🩺 病例 1／3 · 已救 ${state.clinicSolved.length}／3`, lead: "急診報到！這管 qPCR 跑完 40 循環卻整條曲線躺平，左邊掃描發現雙 Mg²⁺ 插槽全空！", sub: "幫它調整下方 Mg²⁺ 濃度，再按「▶ 重跑這管 qPCR！」救救看吧！", takeaway: "線索：曲線躺平＋活性口袋缺雙 Mg²⁺" },
+            { mood: "curious", badge: `🩺 病例 2／3 · 已救 ${state.clinicSolved.length}／3`, lead: "急診 2 號！這管雖然有訊號，卻多冒出一條粉紅非專一雜訊，左邊滿滿橘色 Mg²⁺ 把錯配也壓黏了！", sub: "調低下方過高的 Mg²⁺ 濃度，再按「▶ 重跑這管 qPCR！」看看雜訊會不會消失！", takeaway: "線索：多出非專一粉紅曲線＋Mg²⁺ 過高" },
+            { mood: "curious", badge: `🩺 病例 3／3 · 已救 ${state.clinicSolved.length}／3`, lead: "終極大魔王！這管明明加了標準 Mg²⁺，曲線卻還是躺平——原來是紫頭管檢體殘留 EDTA 把游離鎂全鎖走了！", sub: "試著按下方「🧼 洗淨殘留 EDTA」徹底純化，再按「▶ 重跑這管 qPCR！」", takeaway: "線索：標準 Mg²⁺ 仍躺平 → 懷疑 EDTA 殘留" }
+          ][state.clinicCase];
+          return { ...intros, deep };
         }
       }
     }
@@ -2275,7 +2919,54 @@
       "進攻點": { title: "粉紅積木扣環（3′-O）", body: "摘掉安全帽後，就是從這裡伸出手『啪答』扣住新積木！", tip: "按「下一步」看它怎麼扣上去" },
       "新鍵接好了！": { title: "啪答！高塔長高一格啦！", body: "粉紅扣環跟新積木第一顆接頭扣緊緊，後面兩顆廢電池開心退場！", tip: "兩位小幫手依然乖乖留在工作台裡" },
       "留 Pα、放走 PPi": { title: "三顆黃色電池的秘密", body: "新積木背著三顆電池，只留第一顆（Pα）當接頭，後面兩顆（Pβ、Pγ）當廢電池包丟掉！", tip: "留一顆接高塔、丟兩顆推動組裝" },
-      "3′ 延長接點": { title: "積木的 3′ 號角", body: "藍色五邊形積木就在這裡留了一個接頭，讓高塔可以一直往下蓋！", tip: "少了這個接頭就蓋不下去了" }
+      "3′ 延長接點": { title: "積木的 3′ 號角", body: "藍色五邊形積木就在這裡留了一個接頭，讓高塔可以一直往下蓋！", tip: "少了這個接頭就蓋不下去了" },
+      // 階段 3：顯微鏡變焦小孩版提示
+      "一滴液體藏著上億分子工廠！": {
+        title: "這小小一滴水裡面超熱鬧！",
+        body: "別看試管裡好像只有一滴透明水珠，裡面擠滿了上億座超迷你積木工廠：有藍圖（DNA）、起跑記號（引子）、積木磚塊（dNTP）、工作台（聚合酶）跟小幫手（Mg²⁺）！",
+        tip: "按「放大一階」變小鑽進水珠裡探險吧"
+      },
+      "引子 3′-OH 就是延伸起點": {
+        title: "綠色短貼紙（引子）幫大家標出起跑線！",
+        body: "雙股拉鍊拉開後，綠色引子先貼在我們想複製的地方，尾巴那顆粉紅扣環（3′-OH）就是蓋高塔的起跑線！",
+        tip: "聚合酶看到粉紅扣環就會馬上停靠開工"
+      },
+      "聚合酶手掌抓住雙股與雙鎂": {
+        title: "神奇的「右手」積木工作台！",
+        body: "DNA 聚合酶長得超像一隻溫柔的小右手：大拇指抱住舊積木塔、手指把新積木夾進來，手掌心剛好坐著兩位鎂小幫手！",
+        tip: "再放大最後一階，就能看到手掌心最神奇的瞬間"
+      },
+      "這就是百萬倍的催化舞台！": {
+        title: "我們縮小一百萬倍啦！",
+        body: "看清楚囉：粉紅扣環準備把新積木扣上去，薄荷綠和橘色兩位小幫手就在上方待命！接下來幾關我們就在這裡慢慢看故事。",
+        tip: "按「下一關 ▶」認識積木小工廠的每個夥伴"
+      },
+      // 階段 4：排錯小診所小孩版提示
+      "雙鎂缺席，聚合酶停工": {
+        title: "小醫生線索：沒派小幫手來上班！",
+        body: "工作台裡左邊右邊兩個座位都空空的！沒人幫忙摘安全帽、也沒人扶電池，積木工廠完全罷工，右邊成績線只好平平躺地。",
+        tip: "處方：把小幫手（Mg²⁺）人數調成「適中」"
+      },
+      "鎂太多硬壓錯配黏住！": {
+        title: "小醫生線索：小幫手太熱情擠爆現場！",
+        body: "太多橘色小幫手擠在拉鍊旁邊，熱心過頭把「對錯齒的歪拉鍊」也硬壓黏上去，結果右邊多長出一條怪怪的粉紅線！",
+        tip: "處方：把小幫手（Mg²⁺）從「過高」調回「適中」"
+      },
+      "EDTA 大鉗子夾走了游離鎂！": {
+        title: "小醫生線索：抓到搗蛋大夾子（EDTA）！",
+        body: "雖然我們有派剛剛好的小幫手，但紫頭管偷渡進來的銀藍大夾子把小幫手全關進籠子裡了！工廠沒人上班，曲線當然躺平！",
+        tip: "處方：點「🧼 洗淨殘留 EDTA」把大夾子沖走"
+      },
+      "游離鎂部分被夾走，起跳變晚": {
+        title: "小醫生線索：還有幾隻大夾子沒沖乾淨！",
+        body: "已經洗掉一半大夾子了，但現場還是缺人手，所以曲線跑得慢吞吞。再多洗一次把大夾子徹底清光吧！",
+        tip: "再按一次「🧼 洗淨殘留 EDTA」讓它歸零"
+      },
+      "配方黃金平衡！快按重跑驗證": {
+        title: "小醫生檢查過關！準備開機測試！",
+        body: "搗蛋大夾子不見了、兩位小幫手也剛剛好坐在位置上！快按下「▶ 重跑這管 qPCR！」看看試管是不是健健康康復活了！",
+        tip: "按「▶ 重跑這管 qPCR！」完成搶救任務"
+      }
     };
 
     function getKidSpeech() {
@@ -2284,7 +2975,36 @@
       const deep = [extraNote, ...pro.deep];
 
       switch (state.page) {
-        case 0: {
+        case PAGE.ZOOM: {
+          const s = [
+            {
+              mood: "happy", badge: "🧸 縮小探險 · 1× 試管水珠",
+              lead: "哈囉！我們現在拿著超級縮小顯微鏡，看看這支小小的 PCR 透明試管！",
+              sub: "小小一滴透明液體裡，其實藏著上億座『迷你樂高積木工廠』！按下方「放大一階 🔍」一起鑽進去探險吧！",
+              takeaway: "透明小水珠裡藏著上億座迷你積木工廠"
+            },
+            {
+              mood: "spark", badge: "🧸 縮小探險 · 100× 拉開拉鍊",
+              lead: "哇變大 100 倍了！DNA 像一條拉開的雙股拉鍊，綠色短貼紙（引子）先貼在要複製的起點上！",
+              sub: "起點尾巴那顆粉紅扣環（3′-OH）一亮起來，積木工作台（聚合酶）就帶著兩位小幫手衝過來停靠囉！",
+              takeaway: "綠色引子貼好起跑線 → 聚合酶過來開工"
+            },
+            {
+              mood: "spark", badge: "🧸 縮小探險 · 10,000× 神奇右手",
+              lead: "再放大一萬倍！DNA 聚合酶長得超像一隻神奇的小右手，把所有零件溫柔抱在掌心裡！",
+              sub: "拇指抱穩舊高塔、手指夾進新積木，手掌心剛好坐著薄荷綠和橘金色兩位 Mg²⁺ 小幫手！",
+              takeaway: "聚合酶像一隻神奇右手，把大家排整齊"
+            },
+            {
+              mood: "cheer", badge: "🧸 縮小探險 · 1,000,000× 積木特寫",
+              lead: "抵達一百萬倍的奇幻世界！看得到單顆粉紅扣環、黃色能量電池，還有頭上兩位小幫手了！",
+              sub: "準備好開始聽故事了嗎？按右下角「下一關 ▶」，小波帶你一個一個認識他們！",
+              takeaway: "縮小百萬倍！正式進入積木小工廠舞台"
+            }
+          ][state.zoomLevel];
+          return { ...s, deep };
+        }
+        case PAGE.ROLES: {
           const rMap = [
             { mood: "happy",   badge: "🧸 積木小工廠 · 舊積木", lead: "把 DNA 想像成一座正在蓋高的樂高高塔！藍色五邊形就是高塔最後一塊積木。", sub: "新的積木只能從它右下角（3′ 號角）一塊一塊往下接喔！", takeaway: "藍色積木（DNA）＝ 正在蓋高的樂高塔" },
             { mood: "spark",   badge: "🧸 積木小工廠 · 扣環與安全帽", lead: "粉紅小球（O）是負責抓新積木的「神奇扣環」，但它現在戴著一頂黃色小安全帽（H）！", sub: "只要先把安全帽摘掉，扣環就能伸出手去扣住下一塊積木啦。", takeaway: "粉紅扣環（3′-OH）摘掉安全帽就能接積木" },
@@ -2295,7 +3015,7 @@
           ][state.role];
           return { ...rMap, deep };
         }
-        case 1: {
+        case PAGE.ACTIVATE: {
           const s = [
             { mood: "curious", badge: "🧸 步驟 1／3 · 安全帽戴緊緊", lead: "粉紅扣環現在還戴著小安全帽（H），手被遮住了，還不能去抓新積木！", sub: "按「下一步」，把薄荷綠小幫手（Mg²⁺ A）叫過來幫忙吧！", takeaway: "安全帽沒摘掉前，積木還扣不上去" },
             { mood: "spark",   badge: "🧸 步驟 2／3 · 小幫手解帽帶", lead: "薄荷綠小幫手一靠過來，小安全帽的帶子馬上就鬆開啦！", sub: "記住喔：小幫手只負責幫忙解鬆帽帶，不會自己把安全帽搶來戴。", takeaway: "Mg²⁺ A 靠過來 → 安全帽帶子變鬆！" },
@@ -2303,7 +3023,7 @@
           ][state.step];
           return { ...s, deep };
         }
-        case 2: {
+        case PAGE.ATTACK: {
           const s = [
             { mood: "curious", badge: "🧸 步驟 1／3 · 瞄準第一顆接頭", lead: "摘掉安全帽的粉紅扣環，眼睛死死盯著新積木的第一顆黃色接頭（Pα）！", sub: "雖然整串電池脾氣暴躁互相推擠，但第一顆接頭正中間藏著一個好扣的卡榫喔。", takeaway: "粉紅扣環瞄準新積木的第一顆接頭（Pα）" },
             { mood: "spark",   badge: "🧸 步驟 2／3 · 啪答！一手扣、一手彈", lead: "粉紅閃電亮起來！扣環伸出磁力扣緊第一顆接頭，同時把後面兩顆電池彈開！", sub: "就像按自動原子筆一樣，『扣緊新接頭』跟『彈掉廢電池』是同一秒發生的！", takeaway: "扣緊新積木、彈開後面兩顆電池同步完成" },
@@ -2311,7 +3031,7 @@
           ][state.step];
           return { ...s, deep };
         }
-        case 3: {
+        case PAGE.METALS: {
           if (state.metalFocus === 0) return { mood: "spark", badge: "🧸 左邊護法 · Mg²⁺ A", lead: "我是薄荷綠小幫手 A！專門站在粉紅扣環旁邊幫忙解開小安全帽！", sub: "沒有我解帽帶，舊積木根本沒辦法伸手喔。", takeaway: "小幫手 A ＝ 負責讓舊積木準備好", deep };
           if (state.metalFocus === 1) return { mood: "happy", badge: "🧸 右邊護法 · Mg²⁺ B", lead: "我是橘金色小幫手 B！專門扶穩三顆愛亂晃的黃色電池，最後再把廢電池送出門！", sub: "沒有我扶穩，新積木會歪來歪去插不進去。", takeaway: "小幫手 B ＝ 扶穩新積木＋送走廢電池", deep };
           const s = [
@@ -2321,7 +3041,7 @@
           ][state.step];
           return { ...s, deep };
         }
-        case 4: {
+        case PAGE.KNOCKOUT: {
           const outcome = getLabOutcome();
           if (!state.labTried) {
             return {
@@ -2342,7 +3062,7 @@
           };
           return { ...map[outcome], deep };
         }
-        case 5: {
+        case PAGE.ENERGY: {
           const s = [
             { mood: "uhoh",  badge: "🧸 沒幫手：超陡高山", lead: "天哪這座山好陡！沒有工作台和小幫手幫忙，想把兩塊積木扣起來像爬喜馬拉雅山一樣累！", sub: "爬不過去，高塔就幾乎蓋不起來囉。", takeaway: "沒幫忙 ＝ 門檻像陡峭高山超難爬" },
             { mood: "cheer", badge: "🧸 有幫手：平緩小坡", lead: "哇山變矮超多！工作台和兩位小幫手幫你開了一條好爬的小山丘，輕輕鬆鬆跨過去！", sub: "記得喔：起點和終點都一樣，小幫手不是塞火箭燃料，而是幫你把山路變好走！", takeaway: "催化 ＝ 幫你把難爬的山路變平緩" },
@@ -2350,7 +3070,7 @@
           ][state.curve];
           return { ...s, deep };
         }
-        case 6: {
+        case PAGE.CONC: {
           const s = [
             { mood: "uhoh",  badge: "🧸 小幫手太少", lead: "小幫手人手不足！雖然歪掉的錯拉鍊不會亂黏，但連正確的積木也等不到幫手，蓋得好慢喔。", sub: "把下方滑桿拉到「適中」，看看人手剛剛好的完美狀態！", takeaway: "幫手太少 → 正確的也蓋得很慢" },
             { mood: "cheer", badge: "🧸 小幫手剛剛好", lead: "完美黃金比例！正確配對的拉鍊穩穩拉好，對錯齒的歪拉鍊尾端翹起來黏不住！", sub: "這就是實驗室每次都在微調 Mg²⁺ 濃度的原因——找最剛好的幫手人數！", takeaway: "人數剛剛好 → 又快又不會蓋錯" },
@@ -2358,7 +3078,7 @@
           ][state.mg];
           return { ...s, deep };
         }
-        case 7: {
+        case PAGE.POOL: {
           const f = 12 - state.dntp * 2 - state.edta * 2;
           return {
             mood: f <= 4 ? "uhoh" : (f >= 8 ? "cheer" : "happy"),
@@ -2368,6 +3088,66 @@
             takeaway: "陪新積木＝正常上班；被 EDTA 夾走＝無法上工",
             deep
           };
+        }
+        case PAGE.CLINIC: {
+          const st = getClinicStatus();
+          const solvedAll = state.clinicSolved.length === 3;
+          if (state.clinicRan && st.ok) {
+            return {
+              mood: "cheer",
+              badge: solvedAll ? "🧸 🏆 積木醫院全破關！" : `🧸 ✅ 試管復活！(${state.clinicSolved.length}／3)`,
+              lead: solvedAll
+                ? "哇呼！！三管生病的積木試管全部被你治好啦！小波頒給你「超級小醫生」大金牌！"
+                : `太棒了！你成功救回「${CLINIC_CASES[state.clinicCase].short}」，綠色健康曲線回來囉！`,
+              sub: solvedAll
+                ? "你從一滴水珠一路探索到百萬倍原子，連急診試管都會救，真的超級厲害！"
+                : "點下方切換下一個生病試管，繼續當超級小醫生吧！",
+              takeaway: solvedAll ? "全部 10 關大通關！你超懂小幫手的秘密" : "找到原因對症下藥 → 工廠恢復健康！",
+              deep
+            };
+          }
+          if (state.clinicRan && !st.ok) {
+            if (st.code === "edta_high" || st.code === "edta_mid") {
+              return {
+                mood: "uhoh", badge: `🧸 大夾子還沒清光！`,
+                lead: "哎呀工廠還是開不動！光多派小幫手沒用，搗蛋大夾子（EDTA）還在把幫手關進籠子裡呢！",
+                sub: "快點下方「🧼 洗淨殘留 EDTA」，把大夾子沖乾淨再按「▶ 重跑這管 qPCR！」",
+                takeaway: "先洗掉大夾子（EDTA），小幫手才能上班",
+                deep
+              };
+            }
+            if (st.code === "mg_low") {
+              return {
+                mood: "uhoh", badge: `🧸 還是沒人上班！`,
+                lead: "曲線還是平平的！工作台兩個小幫手位子都空空的，積木根本動不了喔。",
+                sub: "把下方小幫手（Mg²⁺）調到「適中」，再按「▶ 重跑這管 qPCR！」",
+                takeaway: "派剛剛好的人數來上班，高塔才會長高",
+                deep
+              };
+            }
+            return {
+              mood: "uhoh", badge: `🧸 還是黏太多錯拉鍊！`,
+              lead: "粉紅雜訊線還在！小幫手太多太熱情，連歪掉的錯拉鍊都被硬壓黏住啦。",
+              sub: "把下方小幫手（Mg²⁺）從「過高」調回「適中」，再按「▶ 重跑這管 qPCR！」",
+              takeaway: "人數別太多，剛好才不會亂黏歪拉鍊",
+              deep
+            };
+          }
+          if (st.ok) {
+            return {
+              mood: "spark", badge: `🧸 看起來健康了！`,
+              lead: "讚喔！現場沒有大夾子搗蛋，兩位小幫手也都乖乖坐好位置囉！",
+              sub: "快按「▶ 重跑這管 qPCR！」看看綠色健康曲線會不會帥氣起飛！",
+              takeaway: "按下「▶ 重跑」驗收你的治療成果",
+              deep
+            };
+          }
+          const intros = [
+            { mood: "curious", badge: `🧸 急診 1／3 · 已救 ${state.clinicSolved.length}／3`, lead: "歡迎來到積木急診室！1 號試管肚子安靜無聲，一看發現工作台根本忘了派小幫手（Mg²⁺）來上班！", sub: "幫它把下方 Mg²⁺ 調成「適中」，再按「▶ 重跑這管 qPCR！」救活它吧！", takeaway: "病因：沒派小幫手 → 工廠罷工躺平" },
+            { mood: "curious", badge: `🧸 急診 2／3 · 已救 ${state.clinicSolved.length}／3`, lead: "急診 2 號試管長出一堆怪積木！現場塞了太多橘色小幫手，熱心過頭把歪拉鍊也硬壓黏起來了！", sub: "幫它把下方 Mg²⁺ 調回「適中」，再按「▶ 重跑這管 qPCR！」把怪線消掉吧！", takeaway: "病因：小幫手太多 → 硬黏錯拉鍊冒雜訊" },
+            { mood: "curious", badge: `🧸 急診 3／3 · 已救 ${state.clinicSolved.length}／3`, lead: "終極急診！3 號試管明明有派剛剛好的小幫手，怎麼還是躺平？抓到了——是紫頭管的大夾子（EDTA）把人全抓光！", sub: "快點下方「🧼 洗淨殘留 EDTA」把大夾子沖走，再按「▶ 重跑這管 qPCR！」", takeaway: "病因：大夾子偷跑進來抓光小幫手" }
+          ][state.clinicCase];
+          return { ...intros, deep };
         }
       }
     }
@@ -2469,7 +3249,7 @@
                 <a href="https://pubmed.ncbi.nlm.nih.gov/40436087/" target="_blank" rel="noopener">Magnesium chloride optimization in PCR, review and meta-analysis</a>；
                 <a href="https://www.neb.com/tools-and-resources/usage-guidelines/guidelines-for-pcr-optimization-with-taq-dna-polymerase" target="_blank" rel="noopener">NEB Taq PCR optimization</a>。
               </p>
-              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.1.1 · 單檔免登入、不蒐集個人資料。</p>
+              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.3 · 單檔免登入、不蒐集個人資料。</p>
             </div>
           </div>
         `;
@@ -2481,7 +3261,7 @@
        7. 主畫面渲染
        ======================== */
     function render() {
-      const supports3D = state.page <= 3;
+      const supports3D = state.page >= PAGE.ROLES && state.page <= PAGE.METALS;
       if (!supports3D) {
         state.view3d = false;
         cancelAnimationFrame(state.rafId);
@@ -2501,26 +3281,39 @@
             <canvas id="mol3dCanvas" class="mol3d" aria-label="可自由旋轉的 3D 分子模型"></canvas>
           </div>
         `;
-      } else if (state.page === 6) {
+      } else if (state.page === PAGE.CONC) {
         visualHTML = renderPrimerAndCurveDual();
+      } else if (state.page === PAGE.CLINIC) {
+        visualHTML = renderClinicDual();
       } else {
         let svgContent = "";
-        if (state.page === 0) svgContent = renderMolecular25D(0, "roles");
-        else if (state.page === 1) svgContent = renderActivation25D(state.step);
-        else if (state.page === 2) svgContent = renderMolecular25D(state.step, "attack");
-        else if (state.page === 3) svgContent = renderMolecular25D(state.step, "metals");
-        else if (state.page === 4) svgContent = renderKnockout25D();
-        else if (state.page === 5) svgContent = renderEnergySVG();
+        if (state.page === PAGE.ZOOM) svgContent = renderZoom25D();
+        else if (state.page === PAGE.ROLES) svgContent = renderMolecular25D(0, "roles");
+        else if (state.page === PAGE.ACTIVATE) svgContent = renderActivation25D(state.step);
+        else if (state.page === PAGE.ATTACK) svgContent = renderMolecular25D(state.step, "attack");
+        else if (state.page === PAGE.METALS) svgContent = renderMolecular25D(state.step, "metals");
+        else if (state.page === PAGE.KNOCKOUT) svgContent = renderKnockout25D();
+        else if (state.page === PAGE.ENERGY) svgContent = renderEnergySVG();
         else svgContent = renderPoolSVG();
         visualHTML = `<div class="stage-visual">${svgContent}</div>`;
       }
 
       // 底部當關專屬控制列
       let bottomCenter = "";
-      if (state.page === 0) {
+      if (state.page === PAGE.ZOOM) {
+        bottomCenter = `
+          <button id="zoomPrev" ${state.zoomLevel === 0 ? "disabled" : ""}>🔍 縮小一階</button>
+          <label class="slider-inline">
+            <span>變焦</span>
+            <input id="zoomSlider" type="range" min="0" max="3" step="1" value="${state.zoomLevel}">
+            <span class="slider-val-tag">${["1×", "100×", "1萬×", "100萬×"][state.zoomLevel]}</span>
+          </label>
+          <button id="zoomNext" class="primary" ${state.zoomLevel === 3 ? "disabled" : ""}>放大一階 🔍</button>
+        `;
+      } else if (state.page === PAGE.ROLES) {
         bottomCenter = ROLES.map((r, i) => `<button data-role="${i}" aria-pressed="${state.role === i}">${r.name}</button>`).join("");
-      } else if (state.page === 1 || state.page === 2 || state.page === 3) {
-        const focusBtns = state.page === 3
+      } else if (state.page === PAGE.ACTIVATE || state.page === PAGE.ATTACK || state.page === PAGE.METALS) {
+        const focusBtns = state.page === PAGE.METALS
           ? ["只看 A", "只看 B", "雙金屬"].map((t, i) => `<button data-mfocus="${i}" class="${state.metalFocus === i ? "mint-active" : ""}" aria-pressed="${state.metalFocus === i}">${t}</button>`).join("")
           : "";
         bottomCenter = `
@@ -2531,7 +3324,7 @@
           <button class="primary" data-step="1" ${state.step === 2 ? "disabled" : ""}>下一步 →</button>
           <span class="step-pill">步驟 ${state.step + 1} / 3</span>
         `;
-      } else if (state.page === 4) {
+      } else if (state.page === PAGE.KNOCKOUT) {
         bottomCenter = `
           <button id="labToggleA" class="${state.labMgA && !state.labEdta ? "mint-active" : "danger-active"}" aria-pressed="${state.labMgA && !state.labEdta}">${state.labMgA ? "🟢 Mg²⁺ A：已裝" : "⭕ Mg²⁺ A：已拔"}</button>
           <button id="labToggleB" class="${state.labMgB && !state.labEdta ? "warn-active" : "danger-active"}" aria-pressed="${state.labMgB && !state.labEdta}">${state.labMgB ? "🟠 Mg²⁺ B：已裝" : "⭕ Mg²⁺ B：已拔"}</button>
@@ -2539,9 +3332,9 @@
           <button id="labTry" class="primary">⚡ 嘗試啟動反應！</button>
           <button id="labReset">↺ 裝回零件</button>
         `;
-      } else if (state.page === 5) {
+      } else if (state.page === PAGE.ENERGY) {
         bottomCenter = ["只看高能障", "只看低能障", "同時比較"].map((t, i) => `<button data-curve="${i}" aria-pressed="${state.curve === i}">${t}</button>`).join("");
-      } else if (state.page === 6) {
+      } else if (state.page === PAGE.CONC) {
         const catPct = [25, 92, 60][state.mg], misPct = [24, 58, 92][state.mg];
         bottomCenter = `
           <label class="slider-inline">
@@ -2554,7 +3347,7 @@
             <span class="meter-mini">錯配<span class="meter-bar"><span style="width:${misPct}%;background:#ff6aa0"></span></span></span>
           </div>
         `;
-      } else {
+      } else if (state.page === PAGE.POOL) {
         bottomCenter = `
           <label class="slider-inline">
             <span>dNTP</span>
@@ -2567,6 +3360,25 @@
             <span class="slider-val-tag">${["無", "中", "高"][state.edta]}</span>
           </label>
         `;
+      } else {
+        const caseBtns = CLINIC_CASES.map((c, i) => {
+          const solved = state.clinicSolved.includes(i);
+          return `<button data-clinic-case="${i}" class="${solved ? "mint-active" : ""}" aria-pressed="${state.clinicCase === i}">${solved ? "✅ " : ""}病例 ${i + 1}</button>`;
+        }).join("");
+        const cleanLabel = state.clinicEdta === 2
+          ? "🧼 清洗 EDTA (1/2)"
+          : (state.clinicEdta === 1 ? "🧼 徹底洗淨 EDTA (2/2)" : "✨ EDTA 已清淨");
+        bottomCenter = `
+          ${caseBtns}
+          <label class="slider-inline">
+            <span>Mg²⁺</span>
+            <input id="clinicMgSlider" type="range" min="0" max="2" step="1" value="${state.clinicMg}">
+            <span class="slider-val-tag">${["不足", "適中", "過高"][state.clinicMg]}</span>
+          </label>
+          <button id="clinicClean" class="${state.clinicEdta > 0 ? "warn-active" : "mint-active"}" ${state.clinicEdta === 0 ? "disabled" : ""}>${cleanLabel}</button>
+          <button id="clinicRun" class="primary">▶ 重跑這管 qPCR！</button>
+          <button id="clinicReset">↺ 重置病例</button>
+        `;
       }
 
       $("app").innerHTML = `
@@ -2574,7 +3386,7 @@
           <div class="brand-group">
             <span class="brand-dot" aria-hidden="true"></span>
             <h1 class="brand-title">qPCR 分子探索實驗室</h1>
-            <span class="brand-ver">v2.1.1</span>
+            <span class="brand-ver">v2.3</span>
             <button id="openUnits" class="unit-picker-btn" type="button">☰ ${String(state.page + 1).padStart(2, "0")}｜${UNITS[state.page]} (${state.page + 1}/${UNITS.length}) ▾</button>
           </div>
 
@@ -2648,6 +3460,15 @@
         return;
       }
 
+      // 階段 3：顯微鏡變焦，點頂部倍率膠囊直接跳轉
+      const zoomSet = e.target.closest("[data-zoom-set]");
+      if (zoomSet) {
+        state.zoomLevel = Math.max(0, Math.min(3, Number(zoomSet.dataset.zoomSet)));
+        state.activeHint = null;
+        render();
+        return;
+      }
+
       // 拔零件實驗室：直接點圖上的 Mg²⁺ A / B 插槽拔掉或裝回
       const labSlot = e.target.closest("[data-lab-toggle]");
       if (labSlot) {
@@ -2669,7 +3490,7 @@
       if (pick) {
         const idx = ROLES.findIndex(r => r.id === pick.dataset.pick);
         if (idx >= 0) {
-          if (state.page === 0) {
+          if (state.page === PAGE.ROLES) {
             state.role = idx;
             state.activeHint = null;
             state.pickedInfo = null;
@@ -2719,6 +3540,9 @@
         render();
         return;
       }
+      // 階段 3：顯微鏡變焦按鈕
+      if (b.id === "zoomPrev") { state.zoomLevel = Math.max(0, state.zoomLevel - 1); state.activeHint = null; render(); return; }
+      if (b.id === "zoomNext") { state.zoomLevel = Math.min(3, state.zoomLevel + 1); state.activeHint = null; render(); return; }
       // 階段 2：拔零件實驗室控制鈕
       if (b.id === "labToggleA") {
         state.labEdta = false;
@@ -2761,6 +3585,35 @@
         render();
         return;
       }
+      // 階段 4：排錯小診所控制鈕
+      if (b.dataset.clinicCase !== undefined) {
+        loadClinicCase(Number(b.dataset.clinicCase));
+        state.duckOpen = true;
+        render();
+        return;
+      }
+      if (b.id === "clinicClean") {
+        state.clinicEdta = Math.max(0, state.clinicEdta - 1);
+        state.clinicRan = false;
+        state.activeHint = null;
+        render();
+        return;
+      }
+      if (b.id === "clinicRun") {
+        state.clinicRan = true;
+        if (getClinicStatus().ok && !state.clinicSolved.includes(state.clinicCase)) {
+          state.clinicSolved.push(state.clinicCase);
+        }
+        state.activeHint = null;
+        state.duckOpen = true;
+        render();
+        return;
+      }
+      if (b.id === "clinicReset") {
+        loadClinicCase(state.clinicCase);
+        render();
+        return;
+      }
       if (b.id === "toggleKid" || b.id === "toggleKidInline") { state.kidMode = !state.kidMode; state.duckOpen = true; render(); return; }
       if (b.id === "toggleDeep") { state.deep = !state.deep; render(); return; }
       if (b.id === "toggleHints") {
@@ -2770,7 +3623,7 @@
         return;
       }
       if (b.id === "mode25d") { state.view3d = false; state.activeHint = null; cancelAnimationFrame(state.rafId); render(); return; }
-      if (b.id === "mode3d") { state.view3d = true; state.activeHint = null; state.animStepVal = state.page === 0 ? 0 : state.step; render(); return; }
+      if (b.id === "mode3d") { state.view3d = true; state.activeHint = null; state.animStepVal = state.page === PAGE.ROLES ? 0 : state.step; render(); return; }
       if (b.id === "spin3d") { state.autoSpin = !state.autoSpin; render(); return; }
       if (b.id === "zoomIn") { state.zoom3d = Math.min(1.55, state.zoom3d + 0.14); return; }
       if (b.id === "zoomOut") { state.zoom3d = Math.max(0.68, state.zoom3d - 0.14); return; }
@@ -2792,6 +3645,8 @@
 
     document.addEventListener("input", e => {
       const id = e.target.id;
+      if (id === "zoomSlider") { state.zoomLevel = Number(e.target.value); state.activeHint = null; render(); return; }
+      if (id === "clinicMgSlider") { state.clinicMg = Number(e.target.value); state.clinicRan = false; state.activeHint = null; render(); return; }
       if (id === "mgSlider") { state.mg = Number(e.target.value); state.activeHint = null; render(); return; }
       if (id === "dntpSlider") { state.dntp = Number(e.target.value); state.activeHint = null; render(); return; }
       if (id === "edtaSlider") { state.edta = Number(e.target.value); state.activeHint = null; render(); return; }
