@@ -846,6 +846,7 @@
 
     const state = {
       page: 0,
+      kidMode: true,       // 預設開啟「🧸 小孩也懂」積木工廠比喻模式，可一鍵切換專業版
       duckOpen: true,      // 預設展開小波說話；按「◀ 收起」往左縮進小波大頭後
       deep: false,         // 進階科學筆記展開
       hints: true,         // 直覺白話提示（可點擊）
@@ -2150,14 +2151,237 @@
       }
     }
 
+    /* ========================
+       6.5 🧸 小孩也懂的「積木小工廠」故事比喻模式
+       ======================== */
+    const HINT_KID_OVERRIDES = {
+      "鬆開 H 的幫手": {
+        title: "左邊小幫手（Mg²⁺ A）怎麼幫忙摘安全帽？",
+        body: "粉紅小扣環（O）頭上戴著一頂小安全帽（H），不摘掉就扣不上新積木！薄荷綠小幫手靠過來拉住扣環，安全帽帶子就鬆開交給旁邊帽架收走囉！",
+        tip: "小幫手只幫忙解帽帶，不會自己把帽子戴走喔"
+      },
+      "扶穩三磷酸尾巴": {
+        title: "為什麼橘色小幫手（Mg²⁺ B）要扶住三顆電池？",
+        body: "新來的積木背著三顆黃色電池（α、β、γ），電池們互相推擠一直晃！橘色小幫手像三爪小手一樣把它們扶穩，插槽才能對得超準。",
+        tip: "扶穩電池才插得準，用完還會幫忙把廢電池送走"
+      },
+      "從這裡往下接！": {
+        title: "為什麼積木高塔只能從這邊往下接？",
+        body: "藍色五邊形積木的 3′ 號角上有專屬的粉紅扣環，新積木只能扣在這個扣環上，就像樂高一定要照同一個方向一塊接一塊！",
+        tip: "粉紅扣環（3′-OH）就是蓋高塔的唯一接口"
+      },
+      "準備交出 H": {
+        title: "扣上去之前要先摘安全帽！",
+        body: "粉紅扣環還戴著黃色小安全帽（H），手被擋住了。等左邊小幫手把安全帽鬆開，扣環就能伸手去抓新積木啦！",
+        tip: "先摘安全帽，才扣得住新積木"
+      },
+      "A：幫忙活化氧": {
+        title: "左邊小幫手（Mg²⁺ A）：解帽帶達人",
+        body: "它專門站在粉紅扣環旁邊，幫忙把小安全帽鬆開，還順手把新舊兩塊積木拉近一點！",
+        tip: "分工超清楚：A 負責讓舊積木準備好伸手"
+      },
+      "B：抓穩 α β γ": {
+        title: "右邊小幫手（Mg²⁺ B）：扶電池達人",
+        body: "它用三根手指扶住三顆黃色電池不讓它們亂跑，等積木扣好後，順手把後面兩顆廢電池送出門外！",
+        tip: "分工超清楚：B 負責扶穩新積木＋收垃圾"
+      },
+      "電子對進攻 Pα！": {
+        title: "這道粉紅閃電是什麼？",
+        body: "摘掉安全帽的扣環伸出隱形磁力線，『啪答！』一把扣住新積木第一顆電池（Pα），同時把後面兩顆多餘電池彈開！",
+        tip: "一手扣緊新積木、一手把廢電池彈出去"
+      },
+      "穩住過渡態負電": {
+        title: "最用力的瞬間，兩位小幫手一起扶著！",
+        body: "兩塊積木剛要『啪答』扣上的那一秒最容易歪掉，左右兩位小幫手一起撐住，讓組裝又穩又快！",
+        tip: "兩位小幫手一起撐，扣積木就變超省力"
+      },
+      "鎂留在酵素不入鏈": {
+        title: "積木扣好後，兩位小幫手去哪了？",
+        body: "它們才不會被黏進積木高塔裡！就像幫忙蓋樂高的工人，組好這一塊就留在工作台上，準備幫下一塊積木！",
+        tip: "小幫手永遠留在工作台，不會變成高塔的一塊"
+      },
+      "H 還緊緊黏在氧上": {
+        title: "安全帽還扣得死緊！",
+        body: "左邊小幫手還沒走過來幫忙，粉紅扣環上的小安全帽（H）還牢牢戴著，現在還不能接新積木喔。",
+        tip: "按「下一步」叫薄荷綠小幫手過來幫忙！"
+      },
+      "拉住氧，讓 O–H 變鬆": {
+        title: "小幫手來了，帽帶變鬆囉！",
+        body: "薄荷綠小幫手一靠近粉紅扣環，小安全帽的帶子瞬間鬆開，隨時準備交給旁邊的帽架！",
+        tip: "有小幫手在，摘安全帽變得超輕鬆"
+      },
+      "快要鬆開了！": {
+        title: "安全帽快飛走啦！",
+        body: "看那條虛線！帽帶快要完全鬆開了，下一步小安全帽就會交到旁邊去。",
+        tip: "再按一步看看扣環變身！"
+      },
+      "質子移交給旁邊接受者": {
+        title: "安全帽交給旁邊帽架收好！",
+        body: "小安全帽（H⁺）交給旁邊的水分子或工作台帽架收著，才不會戴到小幫手（Mg²⁺）自己頭上喔！",
+        tip: "小幫手只解帽帶，不戴安全帽！"
+      },
+      "穩定過渡態＝門檻變低！": {
+        title: "為什麼有小幫手就變超好爬？",
+        body: "原本要爬一座超級陡的大山才能扣上積木；工作台跟兩位小幫手幫你開了一條平緩的小山坡，輕輕鬆鬆就走過去啦！",
+        tip: "起點和終點一樣，只是山坡變矮超好爬"
+      },
+      "太多 Mg²⁺ 中和排斥，把錯配也硬壓黏住！": {
+        title: "小幫手塞太滿，反而太熱情幫倒忙！",
+        body: "歪掉的拉鍊齒本來會自己彈開；但太多小幫手擠過來太熱心，竟然把「對錯齒的歪拉鍊」也硬壓黏起來，結果長出一堆怪積木！",
+        tip: "幫手剛好就好，太多會把錯的也硬黏上去"
+      },
+      "鎂不足：錯配彈開，但連正確催化也變慢": {
+        title: "小幫手太少，工廠人手不夠！",
+        body: "雖然不會亂黏歪拉鍊，但連正確的積木都等不到小幫手來幫忙，整條生產線慢吞吞！",
+        tip: "人手不夠 → 做得超慢、產量掉下來"
+      },
+      "剛剛好的 Mg²⁺：正確穩穩接、錯配彈開！": {
+        title: "人數剛剛好，工廠最完美！",
+        body: "小幫手數量剛剛好：正確拉鍊穩穩拉好、歪掉的錯拉鍊乖乖彈開，蓋出來的全都是正確的積木高塔！",
+        tip: "不太多也不太少，才是黃金比例"
+      },
+      "游離鎂快見底啦！": {
+        title: "能上班的小幫手快沒人啦！",
+        body: "如果大夾子（EDTA）把小幫手通通夾走關起來，工作台就等不到幫手來上班囉！",
+        tip: "記得把搗蛋大夾子（EDTA）清乾淨"
+      },
+      "卡住了！O–H 鬆不開": {
+        title: "少了左邊小幫手：安全帽摘不掉！",
+        body: "沒人幫忙解開粉紅扣環上的小安全帽（H），新積木就在眼前卻怎麼推都扣不上去！",
+        tip: "左邊小幫手（Mg²⁺ A）＝ 專門幫忙摘安全帽"
+      },
+      "尾巴亂晃對不準！": {
+        title: "少了右邊小幫手：新積木歪七扭八！",
+        body: "沒人扶住三顆黃色電池，新積木一直搖晃插不進洞，就算扣到了也沒人幫忙把廢電池收走！",
+        tip: "右邊小幫手（Mg²⁺ B）＝ 扶穩新積木＋收走廢電池"
+      },
+      "雙插槽全空停工": {
+        title: "兩位小幫手都放假，工廠大停擺！",
+        body: "安全帽沒人摘、電池也沒人扶，組裝工作台沒辦法自己蓋高塔，整管實驗就動不了囉。",
+        tip: "兩位小幫手缺一不可"
+      },
+      "EDTA 把鎂抓走了！": {
+        title: "搗蛋大夾子（EDTA）把小幫手全夾走！",
+        body: "大夾子最喜歡抓小幫手（Mg²⁺）！就算你本來派了好多人來上班，只要混進太多大夾子，幫手瞬間被抓光光。",
+        tip: "做實驗前要把檢體裡的大夾子洗乾淨喔"
+      },
+      "雙鎂齊全，順利接鍵！": {
+        title: "左右護法都到位，積木啪答蓋高高！",
+        body: "左邊幫忙摘安全帽、右邊扶穩電池再把廢電池送走，兩位小幫手合作無間，積木高塔又長高一格！",
+        tip: "試著點圖上把他們拔掉，看看少了誰會出什麼包"
+      },
+      "鬆開 H": { title: "左邊小幫手（Mg²⁺ A）", body: "專職幫忙把粉紅扣環上的小安全帽（H）鬆開，讓扣環可以出手抓新積木！", tip: "轉轉看 3D：它剛好站在扣環上方" },
+      "扶穩三磷酸": { title: "右邊小幫手（Mg²⁺ B）", body: "像三爪小手把三顆黃色電池扶得超穩，等一下順手把兩顆廢電池送出門！", tip: "轉轉看 3D：它從上方托住三顆電池" },
+      "進攻點": { title: "粉紅積木扣環（3′-O）", body: "摘掉安全帽後，就是從這裡伸出手『啪答』扣住新積木！", tip: "按「下一步」看它怎麼扣上去" },
+      "新鍵接好了！": { title: "啪答！高塔長高一格啦！", body: "粉紅扣環跟新積木第一顆接頭扣緊緊，後面兩顆廢電池開心退場！", tip: "兩位小幫手依然乖乖留在工作台裡" },
+      "留 Pα、放走 PPi": { title: "三顆黃色電池的秘密", body: "新積木背著三顆電池，只留第一顆（Pα）當接頭，後面兩顆（Pβ、Pγ）當廢電池包丟掉！", tip: "留一顆接高塔、丟兩顆推動組裝" },
+      "3′ 延長接點": { title: "積木的 3′ 號角", body: "藍色五邊形積木就在這裡留了一個接頭，讓高塔可以一直往下蓋！", tip: "少了這個接頭就蓋不下去了" }
+    };
+
+    function getKidSpeech() {
+      const pro = getMainDuckSpeech();
+      const extraNote = "🧸 故事比喻用來建立直覺；點上方「🔬 專業版」即可對照標準分子生物學用語。";
+      const deep = [extraNote, ...pro.deep];
+
+      switch (state.page) {
+        case 0: {
+          const rMap = [
+            { mood: "happy",   badge: "🧸 積木小工廠 · 舊積木", lead: "把 DNA 想像成一座正在蓋高的樂高高塔！藍色五邊形就是高塔最後一塊積木。", sub: "新的積木只能從它右下角（3′ 號角）一塊一塊往下接喔！", takeaway: "藍色積木（DNA）＝ 正在蓋高的樂高塔" },
+            { mood: "spark",   badge: "🧸 積木小工廠 · 扣環與安全帽", lead: "粉紅小球（O）是負責抓新積木的「神奇扣環」，但它現在戴著一頂黃色小安全帽（H）！", sub: "只要先把安全帽摘掉，扣環就能伸出手去扣住下一塊積木啦。", takeaway: "粉紅扣環（3′-OH）摘掉安全帽就能接積木" },
+            { mood: "happy",   badge: "🧸 積木小工廠 · 新積木", lead: "新來排隊的積木（dNTP）背後背著三顆黃色能量電池（α、β、γ）！", sub: "等一下只會留第一顆電池（Pα）當接頭，後面兩顆會變成「廢電池包（PPi）」丟出去喔。", takeaway: "新積木（dNTP）＝ 留 1 顆接頭、丟 2 顆廢電池" },
+            { mood: "spark",   badge: "🧸 積木小工廠 · 左邊小幫手", lead: "薄荷綠這顆（Mg²⁺ A）是「解帽帶小幫手」！它專門靠近粉紅扣環，幫忙把小安全帽鬆開。", sub: "超有趣的是：它只幫忙解帽帶，安全帽會交給旁邊收好，才不戴自己頭上！", takeaway: "Mg²⁺ A ＝ 幫忙把安全帽（H）鬆開的小助手" },
+            { mood: "happy",   badge: "🧸 積木小工廠 · 右邊小幫手", lead: "橘金色這顆（Mg²⁺ B）是「扶電池小幫手」！它像三爪小手把三顆黃色電池扶得穩穩的。", sub: "不然三顆電池一直互推亂晃會插不進洞；組好後它還幫忙送走廢電池包！", takeaway: "Mg²⁺ B ＝ 扶穩電池＋收走廢電池的小助手" },
+            { mood: "curious", badge: "🧸 積木小工廠 · 組裝工作台", lead: "外圍這整個發光大口袋，就是全自動「樂高組裝工作台（DNA 聚合酶）」！", sub: "工作台把兩位小幫手跟新舊積木都擺在最剛好的位子，蓋塔才不會蓋歪。", takeaway: "聚合酶口袋 ＝ 把大家排整齊的神奇工作台" }
+          ][state.role];
+          return { ...rMap, deep };
+        }
+        case 1: {
+          const s = [
+            { mood: "curious", badge: "🧸 步驟 1／3 · 安全帽戴緊緊", lead: "粉紅扣環現在還戴著小安全帽（H），手被遮住了，還不能去抓新積木！", sub: "按「下一步」，把薄荷綠小幫手（Mg²⁺ A）叫過來幫忙吧！", takeaway: "安全帽沒摘掉前，積木還扣不上去" },
+            { mood: "spark",   badge: "🧸 步驟 2／3 · 小幫手解帽帶", lead: "薄荷綠小幫手一靠過來，小安全帽的帶子馬上就鬆開啦！", sub: "記住喔：小幫手只負責幫忙解鬆帽帶，不會自己把安全帽搶來戴。", takeaway: "Mg²⁺ A 靠過來 → 安全帽帶子變鬆！" },
+            { mood: "cheer",   badge: "🧸 步驟 3／3 · 摘帽完成！", lead: "咻！小安全帽交給旁邊的帽架（水分子／工作台）收好，粉紅扣環發亮準備出手啦！", sub: "現在舊積木萬事俱備，隨時可以『啪答』扣住下一塊積木！", takeaway: "安全帽交給旁邊收好 → 粉紅扣環準備出擊" }
+          ][state.step];
+          return { ...s, deep };
+        }
+        case 2: {
+          const s = [
+            { mood: "curious", badge: "🧸 步驟 1／3 · 瞄準第一顆接頭", lead: "摘掉安全帽的粉紅扣環，眼睛死死盯著新積木的第一顆黃色接頭（Pα）！", sub: "雖然整串電池脾氣暴躁互相推擠，但第一顆接頭正中間藏著一個好扣的卡榫喔。", takeaway: "粉紅扣環瞄準新積木的第一顆接頭（Pα）" },
+            { mood: "spark",   badge: "🧸 步驟 2／3 · 啪答！一手扣、一手彈", lead: "粉紅閃電亮起來！扣環伸出磁力扣緊第一顆接頭，同時把後面兩顆電池彈開！", sub: "就像按自動原子筆一樣，『扣緊新接頭』跟『彈掉廢電池』是同一秒發生的！", takeaway: "扣緊新積木、彈開後面兩顆電池同步完成" },
+            { mood: "cheer",   badge: "🧸 步驟 3／3 · 高塔長高一格！", lead: "成功啦！粉紅新接頭亮晶晶扣上去，DNA 樂高高塔又長高一格！", sub: "後面兩顆沒用到的黃色電池手牽手變成「廢電池包（PPi）」開心退場～", takeaway: "留第一顆蓋高塔，後面兩顆當廢電池掰掰" }
+          ][state.step];
+          return { ...s, deep };
+        }
+        case 3: {
+          if (state.metalFocus === 0) return { mood: "spark", badge: "🧸 左邊護法 · Mg²⁺ A", lead: "我是薄荷綠小幫手 A！專門站在粉紅扣環旁邊幫忙解開小安全帽！", sub: "沒有我解帽帶，舊積木根本沒辦法伸手喔。", takeaway: "小幫手 A ＝ 負責讓舊積木準備好", deep };
+          if (state.metalFocus === 1) return { mood: "happy", badge: "🧸 右邊護法 · Mg²⁺ B", lead: "我是橘金色小幫手 B！專門扶穩三顆愛亂晃的黃色電池，最後再把廢電池送出門！", sub: "沒有我扶穩，新積木會歪來歪去插不進去。", takeaway: "小幫手 B ＝ 扶穩新積木＋送走廢電池", deep };
+          const s = [
+            { mood: "happy", badge: "🧸 黃金搭檔 · 1／3", lead: "蓋這座積木塔需要兩位超默契小幫手：左邊 A 解安全帽，右邊 B 扶電池！", sub: "點下方按鈕可以單獨看 A 或 B，或按「下一步」看他們聯手出擊。", takeaway: "左邊 A 幫忙摘帽、右邊 B 幫忙扶穩" },
+            { mood: "spark", badge: "🧸 黃金搭檔 · 2／3", lead: "積木最用力『啪答』扣上去的那一秒，兩位小幫手一起穩穩撐住不讓它歪掉！", sub: "因為有他們一起扶著，蓋積木的速度直接快上百萬倍！", takeaway: "兩人一起扶最吃力的一刻 → 超穩又超快" },
+            { mood: "cheer", badge: "🧸 黃金搭檔 · 3／3", lead: "蓋好啦！仔細看喔，兩位小幫手都乖乖留在工作台裡，沒有被黏進積木塔裡！", sub: "這就是「催化幫手」最帥的地方：幫忙蓋完就退場，馬上迎接下一塊積木！", takeaway: "小幫手幫忙蓋塔，但不會變成高塔的一塊" }
+          ][state.step];
+          return { ...s, deep };
+        }
+        case 4: {
+          const outcome = getLabOutcome();
+          if (!state.labTried) {
+            return {
+              mood: "curious",
+              badge: `🧸 拆零件玩玩看 · 探索 ${state.labFound.length}／5`,
+              lead: "輪到你當小小破壞王！直接點圖上把左邊或右邊小幫手「請假」，再按「⚡ 嘗試啟動反應」！",
+              sub: "試試把 5 種狀況都玩過一遍，看看少了哪位小幫手，積木工廠會出什麼可愛狀況 😆",
+              takeaway: "親手拆一次，秒懂每位小幫手多重要",
+              deep
+            };
+          }
+          const map = {
+            ok:   { mood: "cheer", badge: `🧸 成功蓋高高 · ${state.labFound.length}／5`, lead: "太讚了！左邊右邊兩位小幫手都在崗位上，積木『啪答』一下就接好囉！", sub: state.labFound.length === 5 ? "🎉 5 種狀況全破關收集完成！你已經是超級積木工廠長啦！" : "現在試試看把其中一位小幫手拔掉，或按「🧪 倒入 EDTA」搗蛋看看！", takeaway: "兩位小幫手齊全 → 高塔順利長高" },
+            noA:  { mood: "uhoh",  badge: `🧸 卡關：少了 A · ${state.labFound.length}／5`, lead: "哎呀卡住啦！少了左邊解帽小幫手（Mg²⁺ A），粉紅扣環的安全帽解不開，怎麼推都扣不上！", sub: "門鎖著推不動，就是因為少了幫忙鬆開安全帽帶的人喔。", takeaway: "缺 A ＝ 安全帽摘不掉，推不動！" },
+            noB:  { mood: "uhoh",  badge: `🧸 歪掉了：少了 B · ${state.labFound.length}／5`, lead: "哇歪七扭八！少了右邊扶電池小幫手（Mg²⁺ B），三顆電池互相推擠亂晃，根本插不準！", sub: "就算勉強碰到了，也沒人幫忙收走後面兩顆廢電池包喔。", takeaway: "缺 B ＝ 新積木亂晃對不準！" },
+            none: { mood: "uhoh",  badge: `🧸 大停工：雙空 · ${state.labFound.length}／5`, lead: "兩位小幫手全部放假去了！安全帽摘不掉、新積木也飄走，工作台直接停電罷工！", sub: "這就像做 PCR 時忘記把鎂離子加進試管裡，整管會安靜無聲喔。", takeaway: "兩位都不在 → 積木工廠完全停工" },
+            edta: { mood: "uhoh",  badge: `🧸 大夾子搗蛋 · ${state.labFound.length}／5`, lead: "糟了！闖進一隻專門抓小幫手的「超級大夾子（EDTA）」，把兩位小幫手全都夾走啦！", sub: "抽血用的紫頭管裡就有這種大夾子，如果檢體沒洗乾淨，它會害 PCR 工廠停擺喔！", takeaway: "EDTA 就像大夾子，會把小幫手全抓光" }
+          };
+          return { ...map[outcome], deep };
+        }
+        case 5: {
+          const s = [
+            { mood: "uhoh",  badge: "🧸 沒幫手：超陡高山", lead: "天哪這座山好陡！沒有工作台和小幫手幫忙，想把兩塊積木扣起來像爬喜馬拉雅山一樣累！", sub: "爬不過去，高塔就幾乎蓋不起來囉。", takeaway: "沒幫忙 ＝ 門檻像陡峭高山超難爬" },
+            { mood: "cheer", badge: "🧸 有幫手：平緩小坡", lead: "哇山變矮超多！工作台和兩位小幫手幫你開了一條好爬的小山丘，輕輕鬆鬆跨過去！", sub: "記得喔：起點和終點都一樣，小幫手不是塞火箭燃料，而是幫你把山路變好走！", takeaway: "催化 ＝ 幫你把難爬的山路變平緩" },
+            { mood: "spark", badge: "🧸 兩座山比一比", lead: "把粉紅高山和薄荷小丘疊在一起看：起點終點完全一樣，差就在中間這座山有多好爬！", sub: "這就是為什麼加了聚合酶和 Mg²⁺，反應速度立刻快到飛起來！", takeaway: "省下爬陡坡的力氣，反應就變超快" }
+          ][state.curve];
+          return { ...s, deep };
+        }
+        case 6: {
+          const s = [
+            { mood: "uhoh",  badge: "🧸 小幫手太少", lead: "小幫手人手不足！雖然歪掉的錯拉鍊不會亂黏，但連正確的積木也等不到幫手，蓋得好慢喔。", sub: "把下方滑桿拉到「適中」，看看人手剛剛好的完美狀態！", takeaway: "幫手太少 → 正確的也蓋得很慢" },
+            { mood: "cheer", badge: "🧸 小幫手剛剛好", lead: "完美黃金比例！正確配對的拉鍊穩穩拉好，對錯齒的歪拉鍊尾端翹起來黏不住！", sub: "這就是實驗室每次都在微調 Mg²⁺ 濃度的原因——找最剛好的幫手人數！", takeaway: "人數剛剛好 → 又快又不會蓋錯" },
+            { mood: "uhoh",  badge: "🧸 小幫手塞爆啦！", lead: "哎呀小幫手太熱情了！塞了太多橘色 Mg²⁺ 擠進來，竟然把「對錯齒的歪拉鍊」也硬壓黏上去！", sub: "看右邊多出一條粉紅虛線——蓋出了一堆亂七八糟的怪積木！幫手真的不是越多越好喔！", takeaway: "幫手太多 → 太熱情把錯的也硬黏上去" }
+          ][state.mg];
+          return { ...s, deep };
+        }
+        case 7: {
+          const f = 12 - state.dntp * 2 - state.edta * 2;
+          return {
+            mood: f <= 4 ? "uhoh" : (f >= 8 ? "cheer" : "happy"),
+            badge: `🧸 待命小幫手：${f}／12 位`,
+            lead: f <= 4 ? `糟糕！現場只剩 ${f} 位待命小幫手，其他都被拉去搬磚或被大夾子抓走啦！` : `現場還有 ${f} 位待命小幫手，積木工作台隨時有人可以上工！`,
+            sub: state.edta > 0 ? "看最右邊：被大夾子（EDTA）夾住的幫手不能上班；中間陪新積木（Mg–dNTP）的則是正常上班喔！" : "拉高右邊的 EDTA 試試看：只要大夾子一多，能上班的小幫手立刻見底！",
+            takeaway: "陪新積木＝正常上班；被 EDTA 夾走＝無法上工",
+            deep
+          };
+        }
+      }
+    }
+
     function renderDuckDock() {
-      const mainSpeech = getMainDuckSpeech();
-      const hintInfo = (state.hints && state.activeHint) ? HINT_DETAILS[state.activeHint] : null;
+      const mainSpeech = state.kidMode ? getKidSpeech() : getMainDuckSpeech();
+      const rawHint = (state.hints && state.activeHint) ? HINT_DETAILS[state.activeHint] : null;
+      const kidHint = (state.kidMode && state.activeHint) ? HINT_KID_OVERRIDES[state.activeHint] : null;
+      const hintInfo = rawHint ? (kidHint ? { ...rawHint, ...kidHint } : rawHint) : null;
       const isHintMode = Boolean(hintInfo);
       const isPickedMode = !isHintMode && Boolean(state.pickedInfo);
 
       const mood = isHintMode ? hintInfo.mood : (isPickedMode ? state.pickedInfo.mood : mainSpeech.mood);
-      const badge = isHintMode ? "💬 提示詳解" : (isPickedMode ? state.pickedInfo.title : mainSpeech.badge);
+      const badge = isHintMode ? (state.kidMode ? "🧸 故事小提示" : "💬 提示詳解") : (isPickedMode ? state.pickedInfo.title : mainSpeech.badge);
       const lead = isHintMode ? hintInfo.title : (isPickedMode ? state.pickedInfo.lead : mainSpeech.lead);
       const sub = isHintMode ? hintInfo.body : (isPickedMode ? state.pickedInfo.sub : mainSpeech.sub);
       const takeaway = isHintMode ? hintInfo.tip : (isPickedMode ? state.pickedInfo.takeaway : mainSpeech.takeaway);
@@ -2179,6 +2403,7 @@
                     <span class="takeaway-pill">💡 ${takeaway}</span>
                   </div>
                   <div class="duck-actions">
+                    <button id="toggleKidInline" class="duck-mini-btn" type="button" aria-pressed="${state.kidMode}">${state.kidMode ? "🧸 小孩版" : "🔬 專業版"}</button>
                     ${isHintMode || isPickedMode
                       ? `<button id="backMainSpeech" class="duck-mini-btn" type="button">↩ 回本關</button>`
                       : `<button id="toggleDeep" class="duck-mini-btn" type="button" aria-pressed="${state.deep}">🔍 進階${state.deep ? "▲" : "▼"}</button>`}
@@ -2244,7 +2469,7 @@
                 <a href="https://pubmed.ncbi.nlm.nih.gov/40436087/" target="_blank" rel="noopener">Magnesium chloride optimization in PCR, review and meta-analysis</a>；
                 <a href="https://www.neb.com/tools-and-resources/usage-guidelines/guidelines-for-pcr-optimization-with-taq-dna-polymerase" target="_blank" rel="noopener">NEB Taq PCR optimization</a>。
               </p>
-              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.1 · 單檔免登入、不蒐集個人資料。</p>
+              <p style="color:#6c8496;font-size:12px">qPCR 分子探索實驗室 · v2.1.1 · 單檔免登入、不蒐集個人資料。</p>
             </div>
           </div>
         `;
@@ -2349,11 +2574,12 @@
           <div class="brand-group">
             <span class="brand-dot" aria-hidden="true"></span>
             <h1 class="brand-title">qPCR 分子探索實驗室</h1>
-            <span class="brand-ver">v2.1</span>
+            <span class="brand-ver">v2.1.1</span>
             <button id="openUnits" class="unit-picker-btn" type="button">☰ ${String(state.page + 1).padStart(2, "0")}｜${UNITS[state.page]} (${state.page + 1}/${UNITS.length}) ▾</button>
           </div>
 
           <div class="top-actions">
+            <button id="toggleKid" class="${state.kidMode ? "warn-active" : ""}" aria-pressed="${state.kidMode}">${state.kidMode ? "🧸 小孩也懂" : "🔬 專業版"}</button>
             ${supports3D ? `
               <button id="mode25d" aria-pressed="${!state.view3d}">📐 2.5D</button>
               <button id="mode3d" aria-pressed="${state.view3d}">🧊 3D 旋轉</button>
@@ -2535,6 +2761,7 @@
         render();
         return;
       }
+      if (b.id === "toggleKid" || b.id === "toggleKidInline") { state.kidMode = !state.kidMode; state.duckOpen = true; render(); return; }
       if (b.id === "toggleDeep") { state.deep = !state.deep; render(); return; }
       if (b.id === "toggleHints") {
         state.hints = !state.hints;
